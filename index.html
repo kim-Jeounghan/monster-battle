@@ -106,7 +106,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="mission">
-      <div class="mt"><span class="tag" id="mTag">작전 미션</span><span class="rw">성공 보상 +3⚡ · 필살기 충전</span></div>
+      <div class="mt"><span class="tag" id="mTag">작전 미션</span><span class="rw">전투 일시정지 · 성공 시 +3⚡</span></div>
       <div class="q" id="mQ"></div>
       <div id="mAns">
         <button class="ans"><span class="key">Q</span><span class="t"></span></button>
@@ -797,7 +797,7 @@ function newGame() {
     running: false, over: false, t: 0, left: 180, energy: 5, eEnergy: 5, units: [], projs: [], parts: [], fx: [], shake: 0,
     hand: dk.slice(0, 4), queue: dk.slice(4), eHand: edeck.slice(0, 4), eQueue: edeck.slice(4),
     sel: -1, special: 0.15, beam: null, mission: null, nextMission: 12, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
-    ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.72, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
+    ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.48, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
     enemy: { side: -1, x: W / 2, y: 96,  hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.7, face: -1 }
   };
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
@@ -958,7 +958,7 @@ function enemyAI(dt) {
 const mBtns = [...document.querySelectorAll('#mAns .ans')];
 function openMission() {
   const q = genQ(); G.mission = { q, t: 9, max: 9, done: false }; G.mTot++;
-  $('mTag').textContent = q.tag; $('mQ').textContent = q.text;
+  $('mTag').textContent = '⏸ ' + q.tag; $('mQ').textContent = q.text;
   mBtns.forEach((b, i) => { b.classList.remove('ok', 'bad'); b.querySelector('.t').textContent = q.choices[i]; });
   $('mission').classList.add('on'); SFX.chime();
 }
@@ -1004,10 +1004,10 @@ function heroMove(dt) {
     const onBridge = BRIDGES.some(bx => Math.abs(x - bx) < BW / 2 + 6);
     if (Math.abs(y - MID) < RIV + 22 && !onBridge) { y = A.y; if (Math.abs(A.y - MID) < RIV + 22) x = A.x; }
     // 적 대장과 겹치지 않기
-    const E = G.enemy, dx = x - E.x, dy = y - E.y, d = Math.hypot(dx, dy), minD = E.r + 44;
+    const E = G.enemy, dx = x - E.x, dy = y - E.y, d = Math.hypot(dx, dy), minD = E.r + 30;
     if (d < minD) { x = E.x + dx / (d || 1) * minD; y = E.y + dy / (d || 1) * minD; }
     A.x = x; A.y = y;
-    for (const o of G.units) { if (o.d.fly || o.hp <= 0) continue; const ddx = o.x - A.x, ddy = o.y - A.y, dd = Math.hypot(ddx, ddy) || 0.01, m = 40 + o.d.r - dd; if (m > 0) { o.x += ddx / dd * m; o.y += ddy / dd * m; } }
+    for (const o of G.units) { if (o.d.fly || o.hp <= 0) continue; const ddx = o.x - A.x, ddy = o.y - A.y, dd = Math.hypot(ddx, ddy) || 0.01, m = 28 + o.d.r - dd; if (m > 0) { o.x += ddx / dd * m; o.y += ddy / dd * m; } }
   } else A.walk = false;
   if (A.tang !== undefined) {
     let d = A.tang - A.ang; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
@@ -1039,6 +1039,14 @@ function useSpecial() {
 
 /* ---------------- 업데이트 ---------------- */
 function update(dt) {
+  // 작전 미션 중에는 전투를 잠시 멈춘다 (미션 타이머만 흐름)
+  if (G.running && G.mission) {
+    if (!G.mission.done) {
+      G.mission.t -= dt; $('mBarF').style.width = (G.mission.t / G.mission.max * 100) + '%';
+      if (G.mission.t <= 0) { G.streak = 0; mBtns.forEach((b, k) => { if (G.mission.q.choices[k] === G.mission.q.answer) b.classList.add('ok'); }); closeMission(900); }
+    }
+    input.x = input.y = 0; return;
+  }
   G.t += dt;
   if (G.running) {
     G.left -= dt;
@@ -1049,10 +1057,6 @@ function update(dt) {
     G.buff = Math.max(0, G.buff - dt);
     if (G.fever > 0) { G.fever -= dt; if (G.fever <= 0) $('game').classList.remove('fever'); else $('game').classList.add('fever'); }
     if (!G.mission) { G.nextMission -= dt; if (G.nextMission <= 0) openMission(); }
-    else if (!G.mission.done) {
-      G.mission.t -= dt; $('mBarF').style.width = (G.mission.t / G.mission.max * 100) + '%';
-      if (G.mission.t <= 0) { G.streak = 0; mBtns.forEach((b, k) => { if (G.mission.q.choices[k] === G.mission.q.answer) b.classList.add('ok'); }); closeMission(900); }
-    }
     enemyAI(dt);
     if (G.left <= 60 && !G.x2shown) { G.x2shown = true; banner('⏰ 마지막 1분! 에너지 2배'); }
     heroMove(dt);
@@ -1094,7 +1098,7 @@ function update(dt) {
       if (m > 0) { const k = m / d * 0.5; if (!b.d.build) { b.x += dx * k; b.y += dy * k; } a.x -= dx * k; a.y -= dy * k; }
     }
     if (!a.d.fly) {
-      for (const L of [G.ally, G.enemy]) { const dx = a.x - L.x, dy = a.y - L.y, d = Math.hypot(dx, dy) || 0.01, m = (L.hero ? 40 : L.r) + a.d.r - d; if (m > 0) { a.x += dx / d * m; a.y += dy / d * m; } }
+      for (const L of [G.ally, G.enemy]) { const dx = a.x - L.x, dy = a.y - L.y, d = Math.hypot(dx, dy) || 0.01, m = (L.hero ? 28 : L.r) + a.d.r - d; if (m > 0) { a.x += dx / d * m; a.y += dy / d * m; } }
       if (Math.abs(a.y - MID) < RIV && !BRIDGES.some(bx => Math.abs(a.x - bx) < BW / 2 - 4)) {
         const bx = BRIDGES.reduce((p, q) => Math.abs(q - a.x) < Math.abs(p - a.x) ? q : p);
         if (Math.abs(a.y - MID) > RIV - 10) a.y = MID + Math.sign(a.y - MID || 1) * RIV;
@@ -1112,7 +1116,7 @@ function update(dt) {
     if (L.cd <= 0) {
       let best = null, bd = LEADER.range;
       for (const o of G.units) if (o.side !== L.side) { const dd = Math.hypot(o.x - L.x, o.y - L.y) - o.d.r; if (dd < bd) { bd = dd; best = o; } }
-      const H2 = G.ally, hd = Math.hypot(H2.x - L.x, H2.y - L.y) - 40; if (hd < bd) { bd = hd; best = H2; }
+      const H2 = G.ally, hd = Math.hypot(H2.x - L.x, H2.y - L.y) - 28; if (hd < bd) { bd = hd; best = H2; }
       if (best) { L.atk = 1; fire(L, best, LEADER.dmg, '#ff4040', 0, true); L.cd = LEADER.rate; } else L.cd = 0.25;
     }
   }
@@ -1218,8 +1222,8 @@ function drawLeader(L, fn) {
   if (L.sh > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(L.x, L.y - 20, 72, 0, Math.PI * 2); ctx.stroke(); }
   if (L.hero && G.running) {
     // 조준 방향 화살표
-    const [dx, dy] = L.dir, ax = L.x + dx * 125, ay = L.y - 10 + dy * 125;
-    ctx.strokeStyle = `rgba(125,249,255,${G.special >= 1 ? 0.95 : 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L.x + dx * 105, L.y - 10 + dy * 105); ctx.lineTo(ax, ay); ctx.stroke();
+    const [dx, dy] = L.dir, ax = L.x + dx * 175 * L.sc, ay = L.y - 10 + dy * 175 * L.sc;
+    ctx.strokeStyle = `rgba(125,249,255,${G.special >= 1 ? 0.95 : 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L.x + dx * 145 * L.sc, L.y - 10 + dy * 145 * L.sc); ctx.lineTo(ax, ay); ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(ax + dx * 12, ay + dy * 12); ctx.lineTo(ax - dy * 7, ay + dx * 7); ctx.lineTo(ax + dy * 7, ay - dx * 7); ctx.closePath(); ctx.fill();
   }
 }
