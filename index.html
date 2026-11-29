@@ -957,7 +957,10 @@ function enemyAI(dt) {
 /* ---------------- 작전 미션 (가끔 등장) ---------------- */
 const mBtns = [...document.querySelectorAll('#mAns .ans')];
 function openMission() {
-  const q = genQ(); G.mission = { q, t: 9, max: 9, done: false }; G.mTot++;
+  const q = genQ();
+  // 제한 시간: 쉬움 25초 / 보통 20초 / 어려움 15초, 시간·날짜 문제는 +5초
+  const base = DIFF < 1 ? 25 : DIFF < 1.4 ? 20 : 15, tm = base + (/시|분|월|일|요일/.test(q.text) ? 5 : 0);
+  G.mission = { q, t: tm, max: tm, done: false }; G.mTot++;
   $('mTag').textContent = '⏸ ' + q.tag; $('mQ').textContent = q.text;
   mBtns.forEach((b, i) => { b.classList.remove('ok', 'bad'); b.querySelector('.t').textContent = q.choices[i]; });
   $('mission').classList.add('on'); SFX.chime();
