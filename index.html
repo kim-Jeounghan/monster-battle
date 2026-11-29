@@ -641,6 +641,67 @@ function drawChargeIcon(c) {
   c.shadowBlur = 0;
 }
 
+/* ---- 볼트렉스 탑뷰 (등이 보이는 시점, 머리가 +x 방향) ---- */
+const VOLT_TOP_MOUTH = [118, 0];
+function drawVoltrexTop(c, t, u) {
+  const gl = 0.6 + 0.4 * Math.sin(t * 5), sw = u.walk ? Math.sin(t * 8) : 0, open = u.open || 0;
+  // 꼬리 (좌우로 흔들림)
+  c.strokeStyle = C('#163a44'); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-48, 0);
+  const tw = Math.sin(t * 2.5) * 10 + sw * 6;
+  c.lineWidth = 22; c.quadraticCurveTo(-85, tw, -115, tw * 1.6); c.stroke();
+  c.lineWidth = 12; c.beginPath(); c.moveTo(-100, tw * 1.3); c.quadraticCurveTo(-125, tw * 1.8, -150, tw * 2.2); c.stroke();
+  c.fillStyle = C(`rgba(110,255,255,${gl})`); glow(c, '#5ff', 12);
+  const te = [-150, tw * 2.2]; poly(c, [[te[0] + 6, te[1] - 4], [te[0] - 24, te[1] - 12], [te[0] - 10, te[1] + 6], [te[0] - 24, te[1] + 14], [te[0] + 6, te[1] + 4]]); noGlow(c);
+  // 다리 4개 (대각선 쌍으로 교차)
+  const legCol = C('#1b4651'), clawCol = C('#e2f7ff');
+  const leg = (bx, by, side, ph) => {
+    const k = sw * ph * 10;
+    c.strokeStyle = legCol; c.lineWidth = 17; c.beginPath(); c.moveTo(bx, by * 0.5); c.lineTo(bx + k, by + side * 0); c.stroke();
+    c.fillStyle = legCol; ell(c, bx + k, by, 14, 11);
+    c.fillStyle = clawCol; for (let i = -1; i <= 1; i++) poly(c, [[bx + k + i * 7 - 3, by + side * 8], [bx + k + i * 7 + 3, by + side * 8], [bx + k + i * 7, by + side * 19]]);
+  };
+  leg(34, -44, -1, 1); leg(34, 44, 1, -1); leg(-34, -46, -1, -1); leg(-34, 46, 1, 1);
+  // 몸통
+  let g = c.createRadialGradient(-5, -12, 6, 0, 0, 70); g.addColorStop(0, C('#3a8a9a')); g.addColorStop(0.6, C('#1f5c6a')); g.addColorStop(1, C('#123540'));
+  c.fillStyle = g; c.beginPath(); c.moveTo(-58, 0); c.quadraticCurveTo(-55, -42, 0, -40); c.quadraticCurveTo(48, -38, 62, 0); c.quadraticCurveTo(48, 38, 0, 40); c.quadraticCurveTo(-55, 42, -58, 0); c.fill();
+  // 옆구리 비늘
+  c.fillStyle = C('rgba(0,0,0,.18)'); for (let i = -2; i <= 2; i++) { ell(c, i * 18 - 4, -30, 7, 4); ell(c, i * 18 - 4, 30, 7, 4); }
+  // 등지느러미 (척추를 따라 번개 모양 판)
+  for (let i = 0; i < 6; i++) {
+    const x = 40 - i * 17, h = 9 + (i === 2 || i === 3 ? 5 : 0);
+    c.fillStyle = C('#1d4c57'); poly(c, [[x + 8, -h - 2], [x - 8, -h - 2], [x - 5, 0], [x - 8, h + 2], [x + 8, h + 2], [x + 5, 0]]);
+    c.fillStyle = C(`rgba(150,255,255,${0.5 + 0.5 * gl})`); glow(c, '#5ff', 10);
+    poly(c, [[x + 5, -h], [x - 3, -2], [x + 2, 0], [x - 5, h], [x + 1, 1], [x - 2, -1]]); noGlow(c);
+  }
+  // 어깨 가시
+  c.fillStyle = C(`rgba(130,255,255,${0.75 + 0.25 * gl})`); glow(c, '#5ff', 14);
+  poly(c, [[20, -36], [34, -62], [38, -30]]); poly(c, [[20, 36], [34, 62], [38, 30]]);
+  poly(c, [[-28, -36], [-18, -58], [-10, -32]]); poly(c, [[-28, 36], [-18, 58], [-10, 32]]); noGlow(c);
+  // 목과 머리
+  c.fillStyle = C('#225a66'); ell(c, 60, 0, 22, 18);
+  g = c.createLinearGradient(60, 0, 118, 0); g.addColorStop(0, C('#3a8a9a')); g.addColorStop(1, C('#1c4a55'));
+  c.fillStyle = g; c.beginPath(); c.moveTo(62, -24); c.quadraticCurveTo(100, -28, 118, -8 - open * 4); c.lineTo(118, 8 + open * 4); c.quadraticCurveTo(100, 28, 62, 24); c.closePath(); c.fill();
+  // 뒤로 뻗은 뿔 2개
+  c.fillStyle = C(`rgba(130,255,255,${0.8 + 0.2 * gl})`); glow(c, '#5ff', 14);
+  poly(c, [[72, -14], [38, -46], [66, -22]]); poly(c, [[72, 14], [38, 46], [66, 22]]);
+  // 코뿔
+  poly(c, [[108, -5], [142, 0], [108, 5]]); noGlow(c);
+  // 눈
+  c.fillStyle = C('#ffe14a'); glow(c, '#ffe14a', 10); ell(c, 88, -13, 6, 4.5, -0.3); ell(c, 88, 13, 6, 4.5, 0.3); noGlow(c);
+  c.fillStyle = '#000'; ell(c, 90, -13, 2.2, 3); ell(c, 90, 13, 2.2, 3);
+  // 입 (열릴 때 이빨)
+  if (open > 0.15) {
+    c.fillStyle = C('#0b2a33'); poly(c, [[104, -7 - open * 5], [120, 0], [104, 7 + open * 5]]);
+    c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { poly(c, [[106 + i * 4, -6 - open * 4 + i], [109 + i * 4, -6 - open * 4 + i], [107.5 + i * 4, -1]]); poly(c, [[106 + i * 4, 6 + open * 4 - i], [109 + i * 4, 6 + open * 4 - i], [107.5 + i * 4, 1]]); }
+  }
+  if (u.mglow > 0) {
+    const R = 44 * u.mglow, rg = c.createRadialGradient(118, 0, 0, 118, 0, R);
+    rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(.35, 'rgba(90,225,255,.75)'); rg.addColorStop(1, 'rgba(0,140,255,0)');
+    c.fillStyle = rg; ell(c, 118, 0, R, R);
+  }
+}
+
 /* ---------------- 전장 규격 ---------------- */
 const W = 600, H = 960, MID = 480, RIV = 26, BRIDGES = [150, 450], BW = 74;
 const ALLY_ZONE = MID + RIV + 14, ENEMY_ZONE = MID - RIV - 14;
@@ -736,7 +797,7 @@ function newGame() {
     running: false, over: false, t: 0, left: 180, energy: 5, eEnergy: 5, units: [], projs: [], parts: [], fx: [], shake: 0,
     hand: dk.slice(0, 4), queue: dk.slice(4), eHand: edeck.slice(0, 4), eQueue: edeck.slice(4),
     sel: -1, special: 0.15, beam: null, mission: null, nextMission: 12, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
-    ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.62, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
+    ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.72, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
     enemy: { side: -1, x: W / 2, y: 96,  hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.7, face: -1 }
   };
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
@@ -795,8 +856,8 @@ function boom(x, y, s) {
 }
 function mouthOf(L) {
   if (L.side > 0) {
-    const flip = Math.abs(L.ang) > Math.PI / 2 ? -1 : 1, lx = VOLT_MOUTH[0] * L.sc, ly = (VOLT_MOUTH[1] + 90) * L.sc * flip, c = Math.cos(L.ang), s = Math.sin(L.ang);
-    return [L.x + lx * c - ly * s, L.y - 10 + lx * s + ly * c];
+    const lx = VOLT_TOP_MOUTH[0] * L.sc, c = Math.cos(L.ang), s = Math.sin(L.ang);
+    return [L.x + lx * c, L.y - 10 + lx * s];
   }
   return [L.x - KRAKEN_EYE[0] * L.sc, L.y + 34 + KRAKEN_EYE[1] * L.sc];
 }
@@ -1147,9 +1208,9 @@ function drawUnit(u) {
   }
 }
 function drawLeader(L, fn) {
-  shadow(L.x, L.y + 30, L.hero ? 52 : 56);
+  if (L.hero) { ctx.fillStyle = 'rgba(0,0,0,.38)'; ell(ctx, L.x + 4, L.y - 2, 62 * L.sc, 62 * L.sc); } else shadow(L.x, L.y + 30, 56);
   ctx.save();
-  if (L.hero) { ctx.translate(L.x, L.y - 10); ctx.rotate(L.ang); if (Math.abs(L.ang) > Math.PI / 2) ctx.scale(1, -1); ctx.scale(L.sc, L.sc); ctx.translate(0, 90); }
+  if (L.hero) { ctx.translate(L.x, L.y - 10); ctx.rotate(L.ang); ctx.scale(L.sc, L.sc); }
   else { ctx.translate(L.x, L.y + 34); ctx.scale(L.sc * L.face, L.sc); }
   if (L.hp <= 0) { ctx.globalAlpha = 0.35; ctx.rotate(0.2); }
   FLASH = L.flash > 0; fn(ctx, L.t, L); FLASH = false;
@@ -1157,8 +1218,8 @@ function drawLeader(L, fn) {
   if (L.sh > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(L.x, L.y - 20, 72, 0, Math.PI * 2); ctx.stroke(); }
   if (L.hero && G.running) {
     // 조준 방향 화살표
-    const [dx, dy] = L.dir, ax = L.x + dx * 78, ay = L.y - 10 + dy * 78;
-    ctx.strokeStyle = `rgba(125,249,255,${G.special >= 1 ? 0.95 : 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L.x + dx * 50, L.y - 10 + dy * 50); ctx.lineTo(ax, ay); ctx.stroke();
+    const [dx, dy] = L.dir, ax = L.x + dx * 125, ay = L.y - 10 + dy * 125;
+    ctx.strokeStyle = `rgba(125,249,255,${G.special >= 1 ? 0.95 : 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L.x + dx * 105, L.y - 10 + dy * 105); ctx.lineTo(ax, ay); ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(ax + dx * 12, ay + dy * 12); ctx.lineTo(ax - dy * 7, ay + dx * 7); ctx.lineTo(ax + dy * 7, ay - dx * 7); ctx.closePath(); ctx.fill();
   }
 }
@@ -1198,7 +1259,7 @@ function render() {
     }
   }
   const list = [...G.units.filter(u => !u.d.fly), { leader: G.enemy, y: G.enemy.y + 30 }, { leader: G.ally, y: G.ally.y + 30 }].sort((a, b) => a.y - b.y);
-  for (const o of list) { if (o.leader) drawLeader(o.leader, o.leader.side > 0 ? drawVoltrex : drawKraken); else drawUnit(o); }
+  for (const o of list) { if (o.leader) drawLeader(o.leader, o.leader.side > 0 ? drawVoltrexTop : drawKraken); else drawUnit(o); }
   G.units.filter(u => u.d.fly).sort((a, b) => a.y - b.y).forEach(drawUnit);
   for (const f of G.fx) {
     if (f.k === 'thunder') {
