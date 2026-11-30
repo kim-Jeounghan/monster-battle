@@ -2,37 +2,35 @@
 // Sprite art is generated from the player's uploaded hand-colored kaiju sketches.
 // Each tile is isolated inside a 4x4 transparent atlas, shared by cards and actors.
 const KAIJU = {
-  godzilla:{tile:0,name:'고질라'}, ghidorah:{tile:1,name:'킹기도라'}, mecha:{tile:2,name:'메카고질라'}, mothra:{tile:3,name:'모스라'},
+  evolved:{tile:16,name:'이볼브드 고질라'},godzilla:{tile:0,name:'고질라'}, ghidorah:{tile:1,name:'킹기도라'}, mecha:{tile:2,name:'메카고질라'}, mothra:{tile:3,name:'모스라'},
   kong:{tile:4,name:'콩'}, shimo:{tile:5,name:'시모'}, rodan:{tile:6,name:'라돈'}, anguirus:{tile:7,name:'안기라스'},
   minilla:{tile:8,name:'미니라'}, battra:{tile:9,name:'배트라'}, biollante:{tile:10,name:'비오란테'}, hedorah:{tile:11,name:'헤도라'},
   gigan:{tile:12,name:'가이강'}, megalon:{tile:13,name:'메가로'}, shin:{tile:14,name:'신 고질라'}, skar:{tile:15,name:'스카 킹'}
 };
-const kaijuAtlas=new Image();
+const kaijuAtlas=new Image(), evolvedSprite=new Image();
 let kaijuArtReady=false;
-const kaijuReady=new Promise((resolve,reject)=>{
-  kaijuAtlas.onload=()=>{kaijuArtReady=true;resolve();document.dispatchEvent(new Event('kaiju-ready'));};
-  kaijuAtlas.onerror=()=>{reject(new Error('괴수 그림을 불러오지 못했어요. 새로고침해 주세요.'));};
-});
+function loadKaijuImage(image,url){return new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('괴수 그림을 불러오지 못했어요. 새로고침해 주세요.'));image.src=url;});}
+const kaijuReady=Promise.all([loadKaijuImage(kaijuAtlas,'assets/kaiju-atlas.png'),loadKaijuImage(evolvedSprite,'assets/evolved-godzilla.png')]).then(()=>{kaijuArtReady=true;document.dispatchEvent(new Event('kaiju-ready'));});
 kaijuReady.catch(()=>{});
-kaijuAtlas.src='assets/kaiju-atlas.png';
 function atlasTile(c,tile,x,y,w,h){
   if(!kaijuArtReady)return;
+  if(tile===16){c.drawImage(evolvedSprite,x,y,w,h);return;}
   const cw=kaijuAtlas.naturalWidth/4,ch=kaijuAtlas.naturalHeight/4;
   c.drawImage(kaijuAtlas,(tile%4)*cw,Math.floor(tile/4)*ch,cw,ch,x,y,w,h);
 }
 function drawKaiju(key,c,t,u,size=140){
   c.save();
   if(FLASH)c.filter='brightness(0) invert(1)';
-  else if(u.hero && evolution()>=2)c.filter=evolution()===2?'hue-rotate(65deg) saturate(1.35)':'sepia(.65) saturate(2.4) hue-rotate(325deg)';
+  else if(u.hero && evolution()===3)c.filter='sepia(.65) saturate(2.4) hue-rotate(325deg)';
   const breathing=1+Math.sin(t*2.5)*.012;
   c.scale(breathing,1/breathing);
   atlasTile(c,KAIJU[key].tile,-size/2,-size*.86,size,size);
   c.restore();
 }
-function drawGodzilla(c,t,u){drawKaiju(u.hero && evolution()===1?'shin':'godzilla',c,t,u,210);}
+function drawGodzilla(c,t,u){drawKaiju(u.hero && evolution()>=2?'evolved':u.hero && evolution()===1?'shin':'godzilla',c,t,u,210);}
 function drawKaijuBoss(c,t,u){drawKaiju(u.kaiju||'mecha',c,t,u,200);}
 function installKaijuCharacters(){
-  const bindings={lumina:'mothra',jetshark:'rodan',sparkmite:'minilla',firebat:'battra',spring:'biollante',rockarma:'anguirus',crystal:'mecha',frostwing:'shimo',spider:'hedorah',ironturtle:'kong',magma:'ghidorah',drone:'battra',crab:'gigan',bulwark:'mecha',laser:'shin',minibot:'megalon'};
+  const bindings={evolved:'evolved',lumina:'mothra',jetshark:'rodan',sparkmite:'minilla',firebat:'battra',spring:'biollante',rockarma:'anguirus',crystal:'mecha',frostwing:'shimo',spider:'hedorah',ironturtle:'kong',magma:'ghidorah',drone:'battra',crab:'gigan',bulwark:'mecha',laser:'shin',minibot:'megalon'};
   for(const [type,key] of Object.entries(bindings)){
     const d=DEFS[type];d.name=KAIJU[key].name;d.kaiju=key;
     d.draw=(c,t,u)=>drawKaiju(key,c,t,u);
@@ -122,4 +120,14 @@ function renderStageAmbience(){
     ctx.strokeStyle='#c9fffa66';ctx.lineWidth=2;
     for(let i=0;i<16;i++){const y=i*65+(G.t*9)%65;ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(17,y+Math.sin(G.t+i)*7,29,y+3);ctx.moveTo(W-28,y);ctx.quadraticCurveTo(W-14,y+8,W,y+2);ctx.stroke();}
   }
+}
+
+// The reward tier belongs to the answered question, never to a later UI selection.
+const SUMMON_TIER_NAMES=['','초급','중급','상급','최상급'];
+function selectedQuestionTier(){const n=Number(document.getElementById('quizTier').value);return n>=1&&n<=4?n:questionTier();}
+function summonChoices(){
+  const choices=[...new Set([...deck,'evolved'])];
+  // A custom all-elite deck must still have a beginner summon available.
+  if(!choices.some(t=>DEFS[t].summonTier===1))choices.unshift('sparkmite');
+  return choices.filter(t=>!DEFS[t].spell);
 }

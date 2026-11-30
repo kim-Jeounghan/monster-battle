@@ -62,7 +62,7 @@ const assert=require('node:assert/strict');
    const fits=await page.evaluate(()=>{const c=cv.getBoundingClientRect(),s=$('stage').getBoundingClientRect();return c.top>=s.top-1 && c.bottom<=s.bottom+1 && c.left>=s.left-1 && c.right<=s.right+1;});
    assert.ok(fits,'canvas and health bars fit the resized stage');
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${viewport.width}x${viewport.height}: all 16 atlas cells, character mapping, independent 60s breath, quiz pause, stage win/loss/persistence, 4 distinct backgrounds/bosses`);
+   console.log(`PASS ${viewport.width}x${viewport.height}: all 17 character images, character mapping, independent 60s breath, quiz pause, stage win/loss/persistence, 4 distinct backgrounds/bosses`);
    await page.close();
   }
  }finally{await browser.close();}
