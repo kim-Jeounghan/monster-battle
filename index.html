@@ -110,6 +110,15 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 #quizChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#bae6fd}
 #quizTier{font:inherit;min-width:0;max-width:72%;padding:5px 7px;border:1px solid #38bdf8;border-radius:8px;background:#0f2744;color:#fff;touch-action:manipulation}
 .rewardChoice:disabled{opacity:.46;cursor:not-allowed;border-color:#64748b}
+#storyScr{z-index:19;overflow:auto;touch-action:pan-y;gap:10px}
+#storyScr h1{font-size:clamp(25px,6vw,40px)}.storyBody{width:min(100%,650px);max-height:58vh;overflow:auto;text-align:left;touch-action:pan-y;display:grid;gap:10px}
+.storySection{background:#102b44;border:1px solid #365a78;border-radius:12px;padding:12px}.storySection h2{font-size:16px;color:#fde68a;margin-bottom:5px}.storySection p{font-size:15px;line-height:1.6}
+#storyBasic{color:#a5f3fc}#storyVoiceStatus{font-size:12px}.reading{border:3px solid #fde047!important;background:#284c61!important;box-shadow:0 0 15px #fde04777}
+#lessonReviewChoices{display:flex;gap:10px;justify-content:center;margin:8px}#lessonReviewQuestion{font-size:19px;font-weight:800}
+#lessonContinue:disabled{opacity:.45;filter:grayscale(.6)}#lessonActions{display:flex;gap:8px}
+#stageRule{font-size:12px;color:#fde68a;text-align:center;line-height:1.4}.growthRow{display:flex;align-items:center;gap:5px}.growthRow #growth{flex:1}.growthRow .sm{font-size:12px;padding:6px}
+@media(max-height:500px){#storyScr{justify-content:flex-start;padding:9px}.storyBody{max-height:52vh}#storyScr .big{font-size:20px;padding:7px 18px}#lessonScr{gap:6px}.timesFact{padding:4px}#timesFacts{gap:5px}}
+.storyBody,.storyBody *,#lessonScr,#lessonScr *,#rewardChoices,#rewardChoices *{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -137,7 +146,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
     <button id="mute" aria-label="소리 켜기/끄기">🔊</button>
   </div>
   <div id="panel">
-    <div id="growth"></div><label id="quizChoice">도전 난이도<select id="quizTier" aria-label="문제 난이도"><option value="0">자동 · 스테이지에 맞게</option><option value="1">초급 · 기본 괴수</option><option value="2">중급 · 전투 괴수</option><option value="3">상급 · 거대 괴수</option><option value="4">최상급 · 이볼브드 고질라</option></select></label><button id="quizBtn">🧮 문제 풀고 보상 받기</button><div id="rosterPreview" class="hidden"><p>이번 스테이지 동료 · 잠시 후 사라져요</p><div id="hand"></div></div>
+    <div class="growthRow"><div id="growth"></div><button id="tacticsBtn" class="sm">📖 작전</button></div><div id="stageRule"></div><label id="quizChoice">도전 난이도<select id="quizTier" aria-label="문제 난이도"><option value="0">자동 · 초급은 쉬운 계산</option><option value="1">초급 · 기본 괴수</option><option value="2">중급 · 전투 괴수</option><option value="3">상급 · 거대 괴수</option><option value="4">최상급 · 이볼브드 고질라</option></select></label><button id="quizBtn">🧮 문제 풀고 보상 받기</button><div id="rosterPreview" class="hidden"><p>이번 스테이지 동료 · 잠시 후 사라져요</p><div id="hand"></div></div>
   </div>
 </div>
 
@@ -167,9 +176,19 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 </div>
 <div id="lessonScr" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lessonTitle">
   <h1 id="lessonTitle">구구단 잠깐 복습!</h1><p id="lessonDestination"></p><div id="timesFacts"></div>
-  <p id="lessonCountdown"></p><button id="lessonContinue" class="big">다 읽었어요 · 다음 스테이지</button>
+  <p id="lessonCountdown"></p><div id="lessonActions"><button id="lessonReplay" class="sm">🔊 이 줄 다시 듣기</button><button id="lessonReadMode" class="sm hidden">천천히 따라읽기로 전환</button></div>
+  <div id="lessonReview" class="hidden"><div id="lessonReviewQuestion"></div><div id="lessonReviewChoices"></div></div>
+  <button id="lessonContinue" class="big" disabled>낭독과 확인을 끝내면 출발!</button>
+</div>
+<div id="storyScr" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+ <h1 id="storyTitle">괴수 수호 작전</h1><div class="storyBody">
+ <section class="storySection"><h2>왜 쳐들어왔을까?</h2><p id="storyWhy"></p></section>
+ <section class="storySection"><h2>이번 작전의 목표</h2><p id="storyGoal"></p></section>
+ <section class="storySection"><h2>어떻게 공략할까?</h2><p id="storyStrategy"></p><p id="storyBasic"></p></section></div>
+ <p id="storyVoiceStatus"></p><div class="row"><button id="storyReplay" class="sm">🔊 내레이션 다시 듣기</button><button id="storyStart" class="big">작전 시작!</button></div>
 </div>
 <script src="kaiju.js?v=ae83f8f342d7"></script>
+<script src="campaign.js?v=9af1632211f5"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -581,13 +600,19 @@ function uniq(ans, cands, fmt = x => String(x)) {
   return { choices: shuffle(out), answer: fmt(ans) };
 }
 function fmtTime(h, m) { h = ((h - 1) % 12 + 12) % 12 + 1; return m === 0 ? `${h}시 정각` : `${h}시 ${m}분`; }
-function questionTier() { return Math.min(4, (DIFF < 1 ? 1 : DIFF < 1.4 ? 2 : 3) + Math.floor((progress.round - 1) / 2)); }
+function questionTier() { if(DIFF<1)return 1;return Math.min(4,(DIFF<1.4?2:3)+Math.floor((progress.round-1)/2)); }
 function genQ(tier=questionTier()) {
   if(tier>=4){
     const a=rnd(6,12),b=rnd(6,12),c=rnd(10,30),kind=rnd(0,2);
     const ans=kind===0?a*b+c:kind===1?a*b-c:(a+b)*c;
     const text=kind===0?`${a} × ${b} + ${c} = ?`:kind===1?`${a} × ${b} − ${c} = ?`:`(${a} + ${b}) × ${c} = ?`;
     return {tag:'💗 이볼브드 도전',text,...uniq(ans,[ans+1,ans-1,ans+10,ans-10,ans+a,ans-b].filter(x=>x>=0))};
+  }
+  if(tier===1 && Math.random()<.4){
+    const factors=progress.round<=2?[2]:progress.round<=4?[2,5]:progress.round<=6?[2,3,5]:[2,3,4,5];
+    let a=pick(factors),b=rnd(1,progress.round<=2?6:progress.round<=4?5:progress.round<=6?7:9);
+    if(Math.random()<.5)[a,b]=[b,a];
+    const ans=a*b;return {tag:'🌱 쉬운 구구단',text:`${a} × ${b} = ?`,...uniq(ans,[ans+1,ans-1,ans+2,ans+3,ans+5].filter(x=>x>=0))};
   }
   if (tier <= 2) {
     let a = rnd(tier === 1 ? 1 : 10, tier === 1 ? 9 : 30), b = rnd(1, tier === 1 ? 9 : 20);
@@ -886,6 +911,7 @@ const DEFS = {
   missile:   { name: '미사일',   cost: 4, spell: 1, radius: 80, dmg: 250, icon: drawMissileIcon }
 };
 installKaijuCharacters();
+installSpecialties();
 for (const d of Object.values(DEFS)) { if (d.sc) d.sc *= 1.55; if (d.r) d.r = Math.round(d.r * 1.15); }
 const ALL_CARDS = ['lumina', 'jetshark', 'sparkmite', 'firebat', 'shield', 'charge', 'spring', 'rockarma', 'thunder', 'crystal', 'frostwing', 'spider', 'ironturtle', 'magma', 'evolved'];
 for (const type of ALL_CARDS) { const d = DEFS[type]; if (d.hp) d.hp = Math.round(d.hp*1.8); if (d.dmg) d.dmg = Math.round(d.dmg*1.5); }
@@ -1013,7 +1039,7 @@ let G = null, lastT = 0;
 function newGame() {
   const edeck = shuffle(ENEMY_DECK.slice());
   G = {
-    running: false, over: false, t: 0, left: 180, eEnergy: 3, reward: null, lesson:null, rosterDismissed:false, hurtFlash:0, hitStop:0, impactCooldown:0, units: [], projs: [], parts: [], fx: [], shake: 0,
+    running: false, over: false, t: 0, left: 180, eEnergy: 3, reward: null, briefing:null, lesson:null, rosterDismissed:false, hurtFlash:0, hitStop:0, impactCooldown:0, units: [], projs: [], parts: [], fx: [], shake: 0,
     eHand: edeck.slice(0, 4), eQueue: edeck.slice(4),
     special: 1, beam: null, mission: null, nextMission: 5, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
     ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.48, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
@@ -1022,8 +1048,9 @@ function newGame() {
   G.ally.hp = G.ally.maxHp = LEADER.hp + (progress.level-1)*250;
   G.enemy.hp = G.enemy.maxHp = Math.round(LEADER.hp*(1+(progress.round-1)*.15));
   G.enemy.kaiju=currentStage().boss;
+  setupCampaignStage();
   buildBG(); applyEvolution();
-  $('rewardScr').classList.add('hidden'); $('lessonScr').classList.add('hidden');
+  $('rewardScr').classList.add('hidden'); $('lessonScr').classList.add('hidden'); $('storyScr').classList.add('hidden');
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
   buildHand();
 }
@@ -1032,7 +1059,7 @@ const center = o => o.leader ? [o.x, o.y - 18] : (o.d.fly ? [o.x, o.y - 34] : [o
 const radiusOf = o => o.leader ? o.r : o.d.r;
 
 function spawnUnit(type, side, x, y) {
-  const base = DEFS[type], scale = side < 0 ? 1+(progress.round-1)*.10 : 1;
+  const base = DEFS[type], scale = side < 0 ? (1+(progress.round-1)*.10)*stagePlan().enemyHP : 1;
   const d = side < 0 ? {...base, hp:Math.round(base.hp*scale), dmg:Math.round(base.dmg*scale)} : base, n = d.count || 1, out = [];
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, off = n > 1 ? 16 : 0;
@@ -1056,18 +1083,18 @@ function castSpell(type, side, x, y) {
     G.buff = d.buff; G.fx.push({ k: 'charge', x, y, t: 0, side, d }); banner('🔥 전군 돌격!'); SFX.roar();
   }
 }
-function areaDamage(side, x, y, r, dmg, col) {
-  for (const o of G.units) if (o.side !== side && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.d.r) damage(o, dmg, col);
+function areaDamage(side, x, y, r, dmg, col, traits={}) {
+  for (const o of G.units) if (o.side !== side && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.d.r) damage(o, roleDamage(traits,o,dmg), col,false,traits.pierce||0);
   const L = foeLeader(side);
-  if (Math.hypot(L.x - x, L.y - y) < r + L.r) damage(L, dmg * 0.35, col);
+  if (Math.hypot(L.x - x, L.y - y) < r + L.r) damage(L, roleDamage(traits,L,dmg) * 0.35, col,false,traits.pierce||0);
 }
-function damage(o, amt, col = '#ffd166', pure = false) {
+function damage(o, amt, col = '#ffd166', pure = false, pierce=0) {
   if (o.hp <= 0) return;
   if (o.side < 0) amt *= 1 + progress.attack*.08 + (progress.level-1)*.06 + evolution()*.12;
   else amt /= 1 + progress.defense*.08 + (progress.level-1)*.03;
-  if (o.leader && !pure) amt *= 0.5;
+  if (o.leader && !pure) {amt *= 0.5;amt*=1-stageDamageMultiplier(o)*(1-pierce);}
   if (o.leader && G.fever && o.side < 0) amt *= 1.15;
-  if (o.sh > 0) { const a = Math.min(o.sh, amt); o.sh -= a; amt -= a; const [cx, cy] = center(o); G.parts.push({ k: 'ring', x: cx, y: cy, life: .25, max: .25, r: radiusOf(o) + 8, col: '125,211,252' }); if (amt <= 0) { SFX.hit('shield',.65); return; } }
+  if (o.sh > 0) { const a = Math.min(o.sh, amt*(1-pierce)); o.sh -= a; amt -= a; const [cx, cy] = center(o); G.parts.push({ k: 'ring', x: cx, y: cy, life: .25, max: .25, r: radiusOf(o) + 8, col: '125,211,252' }); if (amt <= 0) { SFX.hit('shield',.65); return; } }
   if(amt<=0)return;
   o.hp -= amt; o.flash = 0.2;
   const source=o.side<0 ? G.ally : G.enemy, dx=o.x-source.x, dy=o.y-source.y, len=Math.hypot(dx,dy)||1;
@@ -1103,11 +1130,12 @@ function mouthOf(L) {
 }
 function fire(from, to, dmg, col, aoe = 0, big = false, slow = false) {
   const [sx, sy] = from.leader ? mouthOf(from) : from.type==='evolved' ? [from.x+from.face*45*from.d.sc,from.y-95*from.d.sc] : center(from);
-  G.projs.push({ x: sx, y: sy, to, dmg, col, aoe, side: from.side, big, slow, trail: [] });
+  G.projs.push({ x: sx, y: sy, to, dmg, col, aoe, side: from.side, big, slow, traits:from.d||{},startDistance:Math.hypot(to.x-sx,to.y-sy)||1,traveled:0,trail: [] });
   SFX.zap();
 }
-const canHit = (u, o) => !(o.d && o.d.fly) || (u.d ? u.d.air : true);
+const canHit = (u, o) => !(o.airborne || (o.d && o.d.fly)) || (u.d ? u.d.air : true);
 function pickTarget(u) {
+  const role=selectRoleTarget(u);if(role!==undefined)return role;
   const L = foeLeader(u.side), ld = Math.hypot(L.x - u.x, L.y - u.y) - L.r;
   if (!u.d.lead) {
     let best = null, bd = u.d.build ? u.d.range + 10 : 170;
@@ -1121,26 +1149,27 @@ function pickTarget(u) {
   } else {
     for (const o of G.units) if (o.side !== u.side && o.d.build && Math.hypot(o.x - u.x, o.y - u.y) < 60) return o;
   }
-  return L;
+  return canHit(u,L)?L:null;
 }
 function unitAttack(u, tg) {
   const d = u.d; u.atk = 1;
+  if(specialRoleAttack(u,tg))return;
   const bf = u.side > 0 && G.buff > 0 ? 1.3 : 1;
   if (d.range > 60) { fire(u, tg, d.dmg * bf, d.proj, d.aoe || 0, false, !!d.slow); }
   else {
     let dmg = d.dmg * bf;
     if (u.dash) { dmg *= 2.5; u.dash = false; G.shake = Math.max(G.shake, 5); }
     if (d.aoe) {
-      const [tx, ty] = center(tg); areaDamage(u.side, tx, ty, d.aoe, dmg, '#ff9f1c');
+      const [tx, ty] = center(tg); areaDamage(u.side, tx, ty, d.aoe, dmg, '#ff9f1c',d);
       G.parts.push({ k: 'ring', x: tx, y: ty + 10, life: .4, max: .4, r: d.aoe, col: '255,140,0' });
       for (let i = 0; i < 10; i++) G.parts.push({ k: 'spark', x: tx + rnd(-30, 30), y: ty, vx: frand(-60, 60), vy: frand(-260, -60), life: .6, max: .6, r: 4, col: '#ff7a00', g: 1 });
-    } else damage(tg, dmg);
+    } else hitWithRole(u,tg,dmg);
     if (d.shake) G.shake = Math.max(G.shake, d.shake);
   }
   if (d.heal) healAround(u, 130, d.heal);
 }
 function healAround(u, r, amt) {
-  for (const o of G.units) if (o.side === u.side && o.hp > 0 && o.hp < o.maxHp && Math.hypot(o.x - u.x, o.y - u.y) < r) {
+  for (const o of G.units) if (o !== u && o.side === u.side && o.hp > 0 && o.hp < o.maxHp && Math.hypot(o.x - u.x, o.y - u.y) < r) {
     o.hp = Math.min(o.maxHp, o.hp + amt);
     const [cx, cy] = center(o); G.parts.push({ k: 'plus', x: cx + rnd(-6, 6), y: cy - 10, vy: -40, life: .7, max: .7 });
   }
@@ -1251,8 +1280,8 @@ function showRewards(section='main') {
   } else if(section==='summon') {
     for(const type of summonChoices()) {
       const d=DEFS[type],locked=d.summonTier>G.reward.tier;
-      const detail=locked?`🔒 ${SUMMON_TIER_NAMES[d.summonTier]} 문제 정답 필요`:`${SUMMON_TIER_NAMES[d.summonTier]} · 체력 ${d.hp} · 공격 ${d.dmg}${d.count ? ` · ${d.count}마리` : ''}`;
-      const b=rewardButton(d.name,detail,()=>claimReward('summon',type));
+      const detail=locked?`🔒 ${SUMMON_TIER_NAMES[d.summonTier]} 문제 정답 필요`:`${SUMMON_TIER_NAMES[d.summonTier]} · 체력 ${d.hp} · ${d.healArea?`치유 ${d.healAmt}`:`공격 ${d.dmg}`}${d.count ? ` · ${d.count}마리` : ''}`;
+      const b=rewardButton(`${d.name} · ${d.role}`,`${detail} · ${d.hint}`,()=>claimReward('summon',type));
       b.disabled=locked;
     }
   } else {
@@ -1340,12 +1369,8 @@ function useSpecial() {
 
 /* ---------------- 업데이트 ---------------- */
 function update(dt) {
-  if(G.lesson){
-    G.lesson.remaining=Math.max(0,G.lesson.remaining-dt);
-    $('lessonCountdown').textContent=`${Math.ceil(G.lesson.remaining)}초 뒤 다음 스테이지로 출발해요`;
-    if(G.lesson.remaining<=0)finishLesson();
-    return;
-  }
+  if(G.briefing)return;
+  if(G.lesson){tickLesson(dt);return;}
   G.hurtFlash=Math.max(0,G.hurtFlash-dt);
   G.impactCooldown=Math.max(0,G.impactCooldown-dt);
   if(G.hitStop>0 && !G.mission && !G.reward){G.hitStop=Math.max(0,G.hitStop-dt);return;}
@@ -1362,11 +1387,12 @@ function update(dt) {
   if (G.running) {
     G.left -= dt;
     const x2 = G.left <= 60;
-    G.eEnergy = Math.min(10, G.eEnergy + dt * (1 / 1.5) * (x2 ? 2 : 1) * battleDifficulty());
+    G.eEnergy = Math.min(10, G.eEnergy + dt * (1 / 1.5) * (x2 ? 2 : 1) * battleDifficulty()*stagePlan().spawnRate);
     G.special=Math.min(1,G.special+dt/HERO.breathCooldown);
     G.buff = Math.max(0, G.buff - dt);
     if (G.fever > 0) { G.fever -= dt; if (G.fever <= 0) $('game').classList.remove('fever'); else $('game').classList.add('fever'); }
     if (!G.mission) { G.nextMission -= dt; if (G.nextMission <= 0) { openMission(); if (G.mission) return; } }
+    tickCampaign(dt);
     enemyAI(dt);
     if (G.left <= 60 && !G.x2shown) { G.x2shown = true; banner('⏰ 마지막 1분!'); }
     heroMove(dt);
@@ -1379,7 +1405,7 @@ function update(dt) {
     if (u.d.build) { u.hp -= u.maxHp / u.d.life * dt; if (u.hp <= 0) { boom(u.x, u.y - 20, 0.6); continue; } }
     if (!G.running) { u.walk = false; continue; }
     if (u.born > 0) { u.walk = false; continue; }
-    if (u.d.healArea) { u.healT -= dt; if (u.healT <= 0) { u.healT = 1; healAround(u, u.d.healArea, u.d.healAmt); } u.walk = false; continue; }
+    if (u.d.healArea) {tickHealer(u,dt);continue;}
     u.rt -= dt;
     if (u.rt <= 0 || !u.tgt || u.tgt.hp <= 0) { u.tgt = pickTarget(u); u.rt = 0.3; }
     const tg = u.tgt;
@@ -1395,7 +1421,7 @@ function update(dt) {
     } else if (!u.d.build) {
       u.walk = true;
       const [wx, wy] = waypoint(u, tx, ty), dx = wx - u.x, dy = wy - u.y, dd = Math.hypot(dx, dy) || 1;
-      const sp = u.d.spd * dt * sl * (u.side > 0 && fever ? 1.15 : 1) * bf;
+      const sp = u.d.spd * campaignSpeed(u) * dt * sl * (u.side > 0 && fever ? 1.15 : 1) * bf;
       u.x += dx / dd * Math.min(sp, dd); u.y += dy / dd * Math.min(sp, dd);
       if (Math.abs(dx) > 6) u.face = dx > 0 ? 1 : -1;
     }
@@ -1429,6 +1455,7 @@ function update(dt) {
       let best = null, bd = LEADER.range;
       for (const o of G.units) if (o.side !== L.side) { const dd = Math.hypot(o.x - L.x, o.y - L.y) - o.d.r; if (dd < bd) { bd = dd; best = o; } }
       const H2 = G.ally, hd = Math.hypot(H2.x - L.x, H2.y - L.y) - 28; if (hd < bd) { bd = hd; best = H2; }
+      const guard=G.units.find(o=>o.side>0 && o.hp>0 && o.d.taunt && Math.hypot(o.x-L.x,o.y-L.y)-o.d.r<LEADER.range);if(guard)best=guard;
       if (best) { L.atk = 1; fire(L, best, LEADER.dmg*(1+(progress.round-1)*.1), '#ff4040', 0, true); L.cd = LEADER.rate; } else L.cd = 0.25;
     }
   }
@@ -1467,13 +1494,16 @@ function update(dt) {
   for (const p of G.projs) {
     const [tx, ty] = p.to.hero ? [p.to.x, p.to.y - 30] : center(p.to);
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), sp = (p.big ? 520 : 430) * dt;
-    p.trail.push([p.x, p.y]); if (p.trail.length > 6) p.trail.shift();
+    p.traveled+=sp;
+    p.visualZ=p.traits.arc?Math.sin(Math.min(1,p.traveled/p.startDistance)*Math.PI)*p.traits.arc:0;
+    p.trail.push([p.x, p.y-p.visualZ]); if (p.trail.length > 6) p.trail.shift();
     if (p.to.hp <= 0) { p.dead = true; continue; }
     if (d <= sp + 4) {
       p.dead = true;
-      if (p.aoe) { areaDamage(p.side, tx, ty, p.aoe, p.dmg, p.col); G.parts.push({ k: 'ring', x: tx, y: ty, life: .3, max: .3, r: p.aoe, col: '255,80,80' }); }
-      else damage(p.to, p.dmg, p.col);
-      if (p.slow) p.to.slowT = 2.5;
+      if (p.aoe) { areaDamage(p.side, tx, ty, p.aoe, p.dmg, p.col,p.traits); G.parts.push({ k: 'ring', x: tx, y: ty, life: .3, max: .3, r: p.aoe, col: '255,80,80' }); }
+      else damage(p.to,roleDamage(p.traits,p.to,p.dmg),p.col,false,p.traits.pierce||0);
+      if (p.slow) p.to.slowT = 2.8;
+      if(p.traits.seal)p.to.regenSeal=Math.max(p.to.regenSeal||0,p.traits.seal);
       } else { p.x += dx / d * sp; p.y += dy / d * sp; }
   }
   G.projs = G.projs.filter(p => !p.dead);
@@ -1561,7 +1591,7 @@ function render() {
   ctx.save();
   if (G.shake > 0) ctx.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake);
   ctx.drawImage(bg, -6, -6, W + 12, H + 12);
-  renderStageAmbience();
+  renderStageAmbience();renderCampaign();
   const t = G.t;
   ctx.strokeStyle = 'rgba(160,210,255,.22)'; ctx.lineWidth = 1.5;
   for (let i = 0; i < 4; i++) {
@@ -1619,14 +1649,24 @@ function render() {
       ctx.globalCompositeOperation = 'source-over';
     }
   }
+  for(const f of G.fx){
+    if(f.k==='rolebeam'){
+      const a=Math.max(0,1-f.t/.35);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.col;ctx.lineCap='round';
+      ctx.globalAlpha=a*.35;ctx.lineWidth=f.width*2.7;ctx.beginPath();ctx.moveTo(f.sx,f.sy);ctx.lineTo(f.x,f.y);ctx.stroke();
+      ctx.globalAlpha=a;ctx.lineWidth=f.width;ctx.beginPath();ctx.moveTo(f.sx,f.sy);ctx.lineTo(f.x,f.y);ctx.stroke();ctx.restore();
+    }else if(f.k==='healwave'||f.k==='slamwave'){
+      ctx.save();ctx.globalAlpha=Math.max(0,1-f.t);ctx.strokeStyle=f.k==='healwave'?'#86efac':'#fbbf24';ctx.lineWidth=f.k==='healwave'?3:7;
+      ctx.beginPath();ctx.ellipse(f.x,f.y,f.r*Math.min(1,f.t+.15),f.r*.45*Math.min(1,f.t+.15),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }else if(f.k==='tidalwave'){ctx.save();ctx.globalAlpha=Math.max(0,1-f.t);ctx.fillStyle='#7dd3fc66';ctx.fillRect(0,f.y-f.r+f.t*100,W,25);ctx.restore();}
+  }
   ctx.globalCompositeOperation = 'lighter';
   for (const p of G.projs) {
     ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle=p.col;ctx.lineWidth=p.big?14:8;ctx.lineCap="round";
-    ctx.beginPath();p.trail.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
-    ctx.fillStyle=p.col;ell(ctx,p.x,p.y,p.big?9:6,p.big?9:6);
+    ctx.beginPath();p.trail.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineTo(p.x,p.y-(p.visualZ||0));ctx.stroke();ctx.restore();
+    ctx.fillStyle=p.col;ell(ctx,p.x,p.y-(p.visualZ||0),p.big?9:6,p.big?9:6);
     ctx.strokeStyle = p.col; ctx.lineWidth = p.big ? 5 : 3; ctx.lineCap = 'round';
-    ctx.beginPath(); p.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineTo(p.x, p.y); ctx.stroke();
-    ctx.fillStyle = '#fff'; ell(ctx, p.x, p.y, p.big ? 5 : 3.5, p.big ? 5 : 3.5);
+    ctx.beginPath(); p.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineTo(p.x, p.y-(p.visualZ||0)); ctx.stroke();
+    ctx.fillStyle = '#fff'; ell(ctx, p.x, p.y-(p.visualZ||0), p.big ? 5 : 3.5, p.big ? 5 : 3.5);
   }
   if (G.beam && G.beam.ex !== undefined) {
     const b = G.beam, life = clamp(1 - (b.t - 1.75) / 0.15, 0, 1), wv = (38 + Math.sin(t * 60) * 5) * life;
@@ -1746,7 +1786,7 @@ function openDeck() {
   const grid = $('deckGrid'); grid.innerHTML = '';
   for (const type of SUMMON_CARDS) {
     const d = DEFS[type], el = document.createElement('div'); el.className = 'dcard'; el.dataset.t = type;
-    el.innerHTML = `<canvas width="140" height="100"></canvas><span class="nm">${d.name}</span><span class="tp">${d.spell ? '특수기술 보상' : `${SUMMON_TIER_NAMES[d.summonTier]} · 체력 ${d.hp} / 공격 ${d.dmg}`}</span>`;
+    el.innerHTML = `<canvas width="140" height="100"></canvas><span class="nm">${d.name}</span><span class="tp">${d.spell ? '특수기술 보상' : `${SUMMON_TIER_NAMES[d.summonTier]} · ${d.role}`}</span>`;
     miniDraw(el.querySelector('canvas').getContext('2d'), type, 140, 100);
     el.addEventListener('click', () => { const k = pickDeck.indexOf(type); if (k >= 0) pickDeck.splice(k, 1); else if (pickDeck.length < 8) pickDeck.push(type); else SFX.buzz(); refreshDeck(); });
     grid.appendChild(el);
@@ -1788,6 +1828,7 @@ $('mute').addEventListener('pointerdown', e => { e.preventDefault(); initAudio()
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if(G && G.lesson){if(!e.repeat && (k==='enter' || k===' ')){e.preventDefault();finishLesson();}return;}
+  if(G && G.briefing)return;
   if (G && G.reward) return;
   if (G && G.mission) { if (!e.repeat && 'qwer'.includes(k) && k.length===1) { e.preventDefault(); answer('qwer'.indexOf(k)); } return; }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { input.keys.add(k); e.preventDefault(); return; }
@@ -1809,10 +1850,10 @@ function syncUI() {
 경험치 ${progress.xp}/${xpNeeded()} · ⚔️ 공격 +${progress.attack} · 🛡️ 방어 +${progress.defense}`;
   if(uiCache.status!==status){$('growth').textContent=status; uiCache.status=status;}
   $('quizBtn').textContent=`🧮 ${SUMMON_TIER_NAMES[selectedQuestionTier()]} 문제 풀고 보상 받기`;
-  $('quizBtn').disabled=!G.running || !!G.mission || !!G.reward || !!G.beam;
+  $('quizBtn').disabled=!!G.briefing || !G.running || !!G.mission || !!G.reward || !!G.beam;
   const ready=G.special>=1;
   $('spBtn').classList.toggle('ready',ready);
-  $('spBtn').disabled=!G.running || !!G.mission || !!G.reward || !!G.beam || !ready;
+  $('spBtn').disabled=!!G.briefing || !G.running || !!G.mission || !!G.reward || !!G.beam || !ready;
   $('spBtn').querySelector('.spf').style.height=`${G.special*100}%`;
   $('breathTime').textContent=ready?'준비 완료':`${Math.ceil((1-G.special)*HERO.breathCooldown)}초`;
   const bc = Math.floor(G.ally.bite / HERO.biteCd * 20);
@@ -1835,32 +1876,31 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 /* ---------------- 시작 / 종료 ---------------- */
 function start() {
-  if(!kaijuArtReady || G.lesson)return;
+  if(!kaijuArtReady || G.lesson || G.briefing)return;
   if(G && G.over && G.result==='win'){showLesson();return;}
   beginStage();
 }
 function showLesson(){
   if(G.lesson || !G.over || G.result!=='win')return;
   const table=(progress.round-1)%8+2;
-  G.lesson={table,remaining:8};input.keys.clear();input.x=input.y=0;
-  $('endScr').classList.add('hidden');$('lessonScr').classList.remove('hidden');
-  $('lessonTitle').textContent=`🧮 다음 스테이지 전, ${table}단!`;
-  $('lessonDestination').textContent=`다음 목적지: ${STAGES[progress.round%STAGES.length].name} · STAGE ${progress.round+1}`;
-  $('timesFacts').replaceChildren();
+  G.lesson={table,phase:'reading',mode:muted?'read':'voice',row:0,elapsed:0,voiceDone:false};input.keys.clear();input.x=input.y=0;
+  $('endScr').classList.add('hidden');$('lessonScr').classList.remove('hidden');$('lessonReview').classList.add('hidden');
+  $('lessonTitle').textContent=`🧮 ${table}단 함께 읽기`;
+  $('lessonDestination').textContent=`아홉 줄을 끝까지 듣고 확인 문제 두 개를 풀어요. 다음은 ${STAGES[progress.round%STAGES.length].name}!`;
+  $('timesFacts').replaceChildren();$('lessonContinue').disabled=true;$('lessonContinue').textContent='낭독·확인 후 출발';
   for(let n=1;n<=9;n++){const el=document.createElement('div');el.className='timesFact';el.innerHTML=`${table} × ${n} = <b>${table*n}</b>`;$('timesFacts').appendChild(el);}
-  $('lessonCountdown').textContent='8초 뒤 다음 스테이지로 출발해요';$('lessonContinue').focus();
+  readLessonRow();
 }
 function finishLesson(){
-  if(!G.lesson)return;
-  G.lesson=null;$('lessonScr').classList.add('hidden');beginStage();
+  if(!G.lesson || G.lesson.phase!=='complete')return;
+  narrator.stop();G.lesson=null;$('lessonScr').classList.add('hidden');beginStage();
 }
 function beginStage() {
-  if(!kaijuArtReady)return;
+  if(!kaijuArtReady || G.briefing)return;
   initAudio();
   if (G && G.over && G.result==='win') {progress.round++; saveProgress();}
   $('startScr').classList.add('hidden'); $('endScr').classList.add('hidden');
-  newGame(); G.running = true;
-  SFX.roar(); G.shake = 8; banner(`STAGE ${progress.round} · ${currentStage().name}`);
+  newGame();showBriefing();
 }
 function endGame() {
   G.over = true;
@@ -1879,6 +1919,10 @@ kaijuReady.then(()=>{ $('deckBtn').disabled=false; $('startBtn').disabled=false;
 $('startBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', start);
 $('lessonContinue').addEventListener('click',finishLesson);
+$('lessonReplay').addEventListener('click',()=>{if(!G.lesson)return;setMute(false);G.lesson.mode='voice';readLessonRow();});
+$('lessonReadMode').addEventListener('click',()=>{if(!G.lesson)return;narrator.stop();G.lesson.mode='read';readLessonRow();});
+$('storyReplay').addEventListener('click',()=>{setMute(false);readStory();});$('storyStart').addEventListener('click',launchBattle);
+$('tacticsBtn').addEventListener('click',()=>{if(G.running&&!G.mission&&!G.reward&&!G.lesson)showBriefing(true);});
 document.querySelectorAll('#diff button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('#diff button').forEach(x => x.classList.remove('on')); b.classList.add('on'); DIFF = +b.dataset.d;
 }));

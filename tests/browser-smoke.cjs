@@ -1,3 +1,4 @@
+const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
 // Run against the Python static server on port 3000. Requires playwright-core and Chromium.
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
@@ -8,20 +9,20 @@ const assert=require('node:assert/strict');
    const context=await browser.newContext({viewport,hasTouch:viewport.width<900});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto('http://127.0.0.1:3000/');
+   await installVoices(page);await page.goto('http://127.0.0.1:3000/');
    await page.locator('#deckBtn').click();
    assert.equal(await page.locator('.dcard').count(),12);
    await page.locator('#deckOk').click();
-   await page.locator('#startBtn').click();
+   await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    const initial=await page.evaluate(()=>{
     const questions=Array.from({length:200},genQ);
     return {tier:questionTier(),questions,hp:DEFS.lumina.hp,dmg:DEFS.lumina.dmg};
    });
-   assert.equal(initial.tier,1);assert.equal(initial.hp,414);assert.equal(initial.dmg,48);
+   assert.equal(initial.tier,1);assert.equal(initial.hp,414);assert.equal(initial.dmg,0);
    for(const q of initial.questions){
-    assert.match(q.text,/^[1-9] [+−] [1-9] = \?$/);
+    assert.match(q.text,/^[1-9] [+−×] [1-9] = \?$/);
     assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);
-    const [a,op,b]=q.text.split(' ');assert.equal(Number(q.answer),op==='+'?+a+(+b):+a-(+b));
+    const [a,op,b]=q.text.split(' ');assert.equal(Number(q.answer),op==='+'?+a+(+b):op==='×'?+a*(+b):+a-(+b));
    }
    // The quiz button requests a question; the brief roster cannot summon.
    await page.locator('#quizBtn').click();
@@ -74,16 +75,16 @@ const assert=require('node:assert/strict');
    assert.ok(leveling.level>=3 && leveling.level>leveling.old && leveling.evolution>=1 && leveling.scale>.48);
    assert.equal(leveling.kills,8); // repeat damage never grants duplicate XP.
    await page.evaluate(()=>{damage(G.enemy,999999,'#fff',true); for(let i=0;i<50;i++)update(.05);});
-   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
+   await page.locator('#againBtn').click();await continueFlow(page);
    assert.equal(await page.evaluate(()=>progress.round),2);
    assert.ok(await page.evaluate(()=>G.enemy.maxHp>LEADER.hp));
    assert.equal(await page.evaluate(()=>progress.attack),1);
    // Loss retries the same round.
    await page.evaluate(()=>{damage(G.ally,999999,'#fff',true); for(let i=0;i<50;i++)update(.05);});
-   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
+   await page.locator('#againBtn').click();await continueFlow(page);
    assert.equal(await page.evaluate(()=>progress.round),2);
    // A late beginner round gives harder questions and +2 rewards.
-   await page.evaluate(()=>{progress.round=5;openMission();});
+   await page.selectOption('#quizTier','3');await page.evaluate(()=>{progress.round=5;openMission();});
    await solve();
    assert.equal(await page.evaluate(()=>G.reward.power),2);
    await page.getByRole('button',{name:'⚔️ 공격력 +2',exact:false}).click();
@@ -91,7 +92,7 @@ const assert=require('node:assert/strict');
    await page.reload();
    assert.equal(await page.evaluate(()=>progress.attack),3);
    assert.ok(await page.evaluate(()=>progress.level>=3));
-   await page.locator('#startBtn').click();
+   await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    // Wrong answers and timeout grant no reward, and resume combat.
    await page.evaluate(()=>{openMission();answer(G.mission.q.choices.findIndex(x=>x!==G.mission.q.answer));});
    assert.equal(await page.evaluate(()=>G.reward),null);

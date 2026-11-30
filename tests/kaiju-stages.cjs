@@ -1,3 +1,4 @@
+const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
@@ -7,7 +8,7 @@ const assert=require('node:assert/strict');
    const page=await browser.newPage({viewport,hasTouch:viewport.width<900}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;});
-   await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();
+   await installVoices(page);await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    const art=await page.evaluate(()=>{
     const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');
     const tiles=Object.values(KAIJU).map(k=>{ctx.clearRect(0,0,64,64);atlasTile(ctx,k.tile,0,0,64,64);return ctx.getImageData(0,0,64,64).data.filter((n,i)=>i%4===3 && n>0).length;});
@@ -48,17 +49,17 @@ const assert=require('node:assert/strict');
     }
     if(round<5){
      await page.evaluate(()=>{damage(G.enemy,999999,'#fff',true);for(let i=0;i<55;i++)update(.05);});
-     await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
+     await page.locator('#againBtn').click();await continueFlow(page);
     }
    }
    assert.deepEqual(stages.map(s=>s.key),['city','forest','valley','ocean','city']);
    assert.equal(new Set(stages.slice(0,4).map(s=>s.px.join(','))).size,4);
    assert.deepEqual(stages.slice(0,4).map(s=>s.boss),['mecha','ghidorah','gigan','shin']);
    // Reload preserves stage selection; losing never advances it.
-   await page.reload();await page.locator('#startBtn').click();
+   await page.reload();await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    assert.equal(await page.evaluate(()=>progress.round),5);
    await page.evaluate(()=>{G.nextMission=999;G.aiT=999;damage(G.ally,999999,'#fff',true);for(let i=0;i<55;i++)update(.05);});
-   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();assert.equal(await page.evaluate(()=>progress.round),5);
+   await page.locator('#againBtn').click();await continueFlow(page);assert.equal(await page.evaluate(()=>progress.round),5);
    const fits=await page.evaluate(()=>{const c=cv.getBoundingClientRect(),s=$('stage').getBoundingClientRect();return c.top>=s.top-1 && c.bottom<=s.bottom+1 && c.left>=s.left-1 && c.right<=s.right+1;});
    assert.ok(fits,'canvas and health bars fit the resized stage');
    assert.deepEqual(errors,[]);

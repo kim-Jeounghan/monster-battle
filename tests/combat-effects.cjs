@@ -1,3 +1,4 @@
+const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
@@ -6,7 +7,7 @@ const assert=require('node:assert/strict');
   for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
    const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;});
-   await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();
+   await installVoices(page);await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    const hit=await page.evaluate(()=>{
     const target=spawnUnit('drone',-1,300,620)[0];target.born=0;
     heroBite(); render();

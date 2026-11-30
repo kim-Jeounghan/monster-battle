@@ -1,10 +1,11 @@
+const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
 const {chromium}=require('playwright-core');const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
   for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:900}]){
    const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;});await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();
+   await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;});await installVoices(page);await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();await page.locator('#storyStart').click();
    await page.evaluate(()=>{G.nextMission=999;G.aiT=999;G.enemy.cd=999;render();syncUI();});
    const image=await page.evaluate(()=>({loaded:evolvedSprite.naturalWidth>0,tier:DEFS.evolved.summonTier,hp:DEFS.evolved.hp,dmg:DEFS.evolved.dmg}));
    assert.deepEqual({tier:image.tier,hp:image.hp,dmg:image.dmg},{tier:4,hp:5400,dmg:300});assert.ok(image.loaded);
