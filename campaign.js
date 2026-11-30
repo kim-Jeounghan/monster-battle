@@ -137,7 +137,7 @@ const narrator={serial:0,utterance:null,player:null,mode:null,
    const p=this.player||(this.player=new Audio());p.preload='auto';p.loop=false;p.volume=muted?0:1;this.mode='recorded';
    const play=()=>{
     if(this.serial!==serial)return;
-    p.src=`assets/voice/ko/${queue[index]}.mp3`;p.load();
+    p.src=`assets/voice/ko/${queue[index]}.mp3?v=chant1`;p.load();
     const result=p.play();
     if(result&&result.catch)result.catch(error=>{
      if(this.serial!==serial)return;
@@ -186,6 +186,7 @@ function launchBattle(){
 }
 const koreanDigit=['영','일','이','삼','사','오','육','칠','팔','구'];
 function koreanNumber(n){if(n<10)return koreanDigit[n];const ten=Math.floor(n/10),one=n%10;return(ten===1?'':koreanDigit[ten])+'십'+(one?koreanDigit[one]:'');}
+function multiplicationChant(table,n){return `${koreanNumber(table)}${koreanNumber(n)}${n===1?'은':''} ${koreanNumber(table*n)}`;}
 function readLessonRow(){
  if(musicBus&&AC)musicBus.gain.setTargetAtTime(.035,AC.currentTime,.1);
  const l=G.lesson;if(!l||l.phase!=='reading')return;
@@ -195,7 +196,8 @@ function readLessonRow(){
  $('lessonCountdown').textContent=`${l.row+1}/9 · 소리를 듣고 함께 읽어요`;
  if(l.mode==='read'){l.voiceDone=true;$('lessonCountdown').textContent=`${l.row+1}/9 · 이 줄을 천천히 읽어 주세요`;return;}
  const n=l.row+1;
- narrator.speak(`${koreanNumber(l.table)} 곱하기 ${koreanNumber(n)}${[2,4,5,9].includes(n)?'는':'은'} ${koreanNumber(l.table*n)}입니다.`,()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
+ $('lessonCountdown').textContent=`${l.row+1}/9 · ${multiplicationChant(l.table,n)} · 박자에 맞춰 함께 외워요`;
+ narrator.speak(multiplicationChant(l.table,n),()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
   if(G.lesson!==l)return;l.failed=true;$('lessonCountdown').textContent='음성을 재생하지 못했어요. 다시 듣기를 누르거나 천천히 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');
  },`table-${l.table}-${n}`);
 }

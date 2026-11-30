@@ -30,435 +30,651 @@
     "sha256": "032c941d67e65fc1fcded14aaf0995cb7cf5f14e61bc132939b176dda1a7ac84"
   },
   "table-2-1": {
-    "text": "이 곱하기 일은 이입니다.",
+    "text": "이일은 이",
     "file": "table-2-1.mp3",
-    "duration": 3.646,
-    "sha256": "d2cffdb1e1aa5b440a42880bc4ecf96d039ac9abe5dc33a95bdb87b489f62fe5"
+    "duration": 3.0,
+    "sha256": "1f3499941c2364f74b8b46a2a501f1fa01307c8d1a3fb514573237d4d61d4a3b",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-2": {
-    "text": "이 곱하기 이는 사입니다.",
+    "text": "이이 사",
     "file": "table-2-2.mp3",
-    "duration": 3.449,
-    "sha256": "dd63e992d865c5056eaa647ff7d2ce9c63105b2ffb50bb09238219efe6eb9412"
+    "duration": 3.0,
+    "sha256": "a77da5c708254a401d04a3a86c2bfb533db4c456d9c870196e922ea98a6f009e",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-3": {
-    "text": "이 곱하기 삼은 육입니다.",
+    "text": "이삼 육",
     "file": "table-2-3.mp3",
-    "duration": 3.936,
-    "sha256": "3553f8663fa087055111a5d09b41bad01b5e5fc8d61b5be716365044d541c6ab"
+    "duration": 3.0,
+    "sha256": "fd7f65f6793595d71163b44d1a7be1532a2f07c867b0ed5f6fc680368eed5989",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-4": {
-    "text": "이 곱하기 사는 팔입니다.",
+    "text": "이사 팔",
     "file": "table-2-4.mp3",
-    "duration": 2.984,
-    "sha256": "f5981424ad31bc86800947cd5fe435adcfc00c7f4cefe37d1a9b6157b19c0457"
+    "duration": 3.0,
+    "sha256": "af118a87b903413fef3129875359327794e9b81c0d04040926c08ec9e37f89be",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-5": {
-    "text": "이 곱하기 오는 십입니다.",
+    "text": "이오 십",
     "file": "table-2-5.mp3",
-    "duration": 3.983,
-    "sha256": "bf26493237c7bec1d70da88d44cdc99cb097ec046035818433aa6bc88ad040fb"
+    "duration": 3.0,
+    "sha256": "df634de497c4ae7bbe52db1ff88a79ff2b4e97eff910cf92f005bded7a0d21f3",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-6": {
-    "text": "이 곱하기 육은 십이입니다.",
+    "text": "이육 십이",
     "file": "table-2-6.mp3",
-    "duration": 3.495,
-    "sha256": "703c9ad54921e9a682751eea124adddb0f1f79cc812a8f74f6406edfde238429"
+    "duration": 3.0,
+    "sha256": "eebf686236af9698f03cb608ad82adf445b13cb103e0cefca420e7c4eff0091a",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-7": {
-    "text": "이 곱하기 칠은 십사입니다.",
+    "text": "이칠 십사",
     "file": "table-2-7.mp3",
-    "duration": 4.099,
-    "sha256": "dbed0845993869fb7c624262dd459c7103ae1f493e7f31d3aff617debd2f8550"
+    "duration": 3.0,
+    "sha256": "823eb5d0d35e3caa3960d6d6ac46e04a7389808f4b8ac803e5e2146e52d6da35",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-8": {
-    "text": "이 곱하기 팔은 십육입니다.",
+    "text": "이팔 십육",
     "file": "table-2-8.mp3",
-    "duration": 3.53,
-    "sha256": "2a479b92b2dbc063ba007be9bc7bf34ac705b162e8f6cb03ff2fec5b56b1b643"
+    "duration": 3.0,
+    "sha256": "5c70501dbd30c4f06de057c34ed714cbb36d2f8fc981c1dffcfd5cbf86e46719",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-2-9": {
-    "text": "이 곱하기 구는 십팔입니다.",
+    "text": "이구 십팔",
     "file": "table-2-9.mp3",
-    "duration": 4.041,
-    "sha256": "955b4daf64b854bd9c2d9d81905be83c9c47fdcbed6474e6311992d3ae2facb8"
+    "duration": 3.0,
+    "sha256": "3b44eb6621a5fdec8daaa8ff413d10c9b7ac6872c92a31ae1ab1c0597f621fb5",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-1": {
-    "text": "삼 곱하기 일은 삼입니다.",
+    "text": "삼일은 삼",
     "file": "table-3-1.mp3",
-    "duration": 3.17,
-    "sha256": "503ceed18d3e99523b23ffa1531227a0f5b9b892acf9d03a3acd235b2ade515d"
+    "duration": 3.0,
+    "sha256": "3a3b76e94f39fc52bad6d9a0297ac7ea6c0c996b3c6efd32b962a1065b053f16",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-2": {
-    "text": "삼 곱하기 이는 육입니다.",
+    "text": "삼이 육",
     "file": "table-3-2.mp3",
-    "duration": 3.751,
-    "sha256": "c5046667fbc7d5751a7d8e70399faf6b0dc7acc8ba01bef88a464294c29324d3"
+    "duration": 3.0,
+    "sha256": "5633bb570631f06e7c184e0d75e59b31690627108eab04203b9e1875b7e425b2",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-3": {
-    "text": "삼 곱하기 삼은 구입니다.",
+    "text": "삼삼 구",
     "file": "table-3-3.mp3",
-    "duration": 3.368,
-    "sha256": "ca7e2f263d6d3fb4da4c49f456369a27edf3257ed7035c9e30ff5e24d19a2bcf"
+    "duration": 3.0,
+    "sha256": "c0b2e8e924c0c80d3d5b38af64a144e74df9c24a86f95814ebf1e47341b7244f",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-4": {
-    "text": "삼 곱하기 사는 십이입니다.",
+    "text": "삼사 십이",
     "file": "table-3-4.mp3",
-    "duration": 3.751,
-    "sha256": "c176bb027a543c30bc3416a5d44ac253c0cad3f97e37f50b20f3f114d8d4f17e"
+    "duration": 3.0,
+    "sha256": "4e2eda58be7f733760a3086be8461a77f8a1698bf785dbd9f5016e02e1dc5075",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-5": {
-    "text": "삼 곱하기 오는 십오입니다.",
+    "text": "삼오 십오",
     "file": "table-3-5.mp3",
-    "duration": 3.577,
-    "sha256": "bed1e9ef074ac5f75e075f49d7f3eda4b7a2559a0301ec978738714f046406b2"
+    "duration": 3.0,
+    "sha256": "7ab00542032fb955de54901ab119d701bc4bd764d30e012706d918cf6b04c6ec",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-6": {
-    "text": "삼 곱하기 육은 십팔입니다.",
+    "text": "삼육 십팔",
     "file": "table-3-6.mp3",
-    "duration": 3.96,
-    "sha256": "2d34c04f354895046fbbd6860321310c079dd1ab48c392244ee8368048cf4bba"
+    "duration": 3.0,
+    "sha256": "d301640baa85a614a0f80e4afa808b415fbd66d235075af80f6e95a9fc9561ba",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-7": {
-    "text": "삼 곱하기 칠은 이십일입니다.",
+    "text": "삼칠 이십일",
     "file": "table-3-7.mp3",
-    "duration": 3.635,
-    "sha256": "9d535cae2330a0c8a5e88b4b68a1ad7381d4d2b528a83428050bbc418768e5a0"
+    "duration": 3.0,
+    "sha256": "79c956b4e0f1879bd1b01a58708a979f84a9ecae911a42e0910ac5671be368ac",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-8": {
-    "text": "삼 곱하기 팔은 이십사입니다.",
+    "text": "삼팔 이십사",
     "file": "table-3-8.mp3",
-    "duration": 3.809,
-    "sha256": "032b929ae4f9730e1d8913df336bc6ea8bc301e7c9520f5e46e30c0ebb4b94bf"
+    "duration": 3.0,
+    "sha256": "9344e358b688869b91c631e75e4244df0cc730ebd9854cb8c1b6dfae25eeb9fd",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-3-9": {
-    "text": "삼 곱하기 구는 이십칠입니다.",
+    "text": "삼구 이십칠",
     "file": "table-3-9.mp3",
-    "duration": 3.646,
-    "sha256": "4dfef4d658d0b7c4de8864bbfcca0a748671b2a4829be999bf99e6fd5a0b4587"
+    "duration": 3.0,
+    "sha256": "5e4cf8de9ad2b3bc1360ac509f5b5eb9bed2070d85eb057cf92b0096cf1016f5",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-1": {
-    "text": "사 곱하기 일은 사입니다.",
+    "text": "사일은 사",
     "file": "table-4-1.mp3",
-    "duration": 3.286,
-    "sha256": "3dc188b450668b58f4c0d0f4bc18106941a586b3f4d8e8a6e2aa36afce311398"
+    "duration": 3.0,
+    "sha256": "f2e06e3049540e802b1f7437d8a8cb76494a8bf57bd01a62c456bed6e3888f71",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-2": {
-    "text": "사 곱하기 이는 팔입니다.",
+    "text": "사이 팔",
     "file": "table-4-2.mp3",
-    "duration": 3.379,
-    "sha256": "8380cae71fef4456f4829400dbcd579f41b2bbe4ff66d874dbc02c2a15e3fed4"
+    "duration": 3.0,
+    "sha256": "b633fcb41c0b9f4e054e95ba6de02e903bb34b6f4aede4aa4d84003f7f2b423f",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-3": {
-    "text": "사 곱하기 삼은 십이입니다.",
+    "text": "사삼 십이",
     "file": "table-4-3.mp3",
-    "duration": 3.762,
-    "sha256": "edf7ad08231e51c91d8e7162fa61ff63c155c604b7040cab7cbff4f128e413ec"
+    "duration": 3.0,
+    "sha256": "bb86d2e0f3f169327b6cab2fec430d4b5d8ecefb6e16c7871a2eb7c24461f28d",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-4": {
-    "text": "사 곱하기 사는 십육입니다.",
+    "text": "사사 십육",
     "file": "table-4-4.mp3",
-    "duration": 3.739,
-    "sha256": "8a4a7433c8b460b555e3603586de24d80218caab0f9cf53ea96f37ddd46b97eb"
+    "duration": 3.0,
+    "sha256": "8a79710013bcc77c7bed835339dbb9d13bd5ff807900de10a2f1fc4e54241404",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-5": {
-    "text": "사 곱하기 오는 이십입니다.",
+    "text": "사오 이십",
     "file": "table-4-5.mp3",
-    "duration": 3.681,
-    "sha256": "c6deabc77bb99a874e8db517abd86c57a46e4914e53ca348d0f15a5d1e4f78b6"
+    "duration": 3.0,
+    "sha256": "23f72b4ff00fa413e2a6a686741ea6a7559633c97311a343d573494825bbd191",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-6": {
-    "text": "사 곱하기 육은 이십사입니다.",
+    "text": "사육 이십사",
     "file": "table-4-6.mp3",
-    "duration": 3.727,
-    "sha256": "2f333c05d4517435642430ac13b37bedc5aec6268707bc1db4dda3c7eb111e4f"
+    "duration": 3.0,
+    "sha256": "3c3ad63e1e5bf09db44ee05f9e4ce1cb65a68a2d7d010ca5eaaaeab3dec8b1ec",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-7": {
-    "text": "사 곱하기 칠은 이십팔입니다.",
+    "text": "사칠 이십팔",
     "file": "table-4-7.mp3",
-    "duration": 3.727,
-    "sha256": "da65bc4bc84655b5e86211026fd83ea5708699548369ef4a0f94a38522c13ca9"
+    "duration": 3.0,
+    "sha256": "8d2bfacec82f79e9a02409aa60a263e71ae24414048275ea7ca0eac7c80ebec5",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-8": {
-    "text": "사 곱하기 팔은 삼십이입니다.",
+    "text": "사팔 삼십이",
     "file": "table-4-8.mp3",
-    "duration": 3.611,
-    "sha256": "ea1058918e093cb36446b490ff0eee35b6f40880638ec2bbacb28da731994ffe"
+    "duration": 3.0,
+    "sha256": "eefa08e70d0e6f93c40ca1be15e9a55685b80d157dfa0d68267cee90ed0680d6",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-4-9": {
-    "text": "사 곱하기 구는 삼십육입니다.",
+    "text": "사구 삼십육",
     "file": "table-4-9.mp3",
-    "duration": 3.844,
-    "sha256": "a91869bad8f4bcb24bf28c9bcec5634e4702b6587606c0d4fc4d0e5b28df6f40"
+    "duration": 3.0,
+    "sha256": "93d7d6f69ed4e7e225f31b823a5be78591f69f101bc7baaf0160acf90e54962b",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-1": {
-    "text": "오 곱하기 일은 오입니다.",
+    "text": "오일은 오",
     "file": "table-5-1.mp3",
-    "duration": 3.089,
-    "sha256": "df59fab899bf15c7308380914cda71ca181310588ecdbd43db2693dde9607be5"
+    "duration": 3.0,
+    "sha256": "4bef97888fd4d494df9824d3c4c1d2fbdc62b8f47e0028a48b2e7e914777e43e",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-2": {
-    "text": "오 곱하기 이는 십입니다.",
+    "text": "오이 십",
     "file": "table-5-2.mp3",
-    "duration": 3.507,
-    "sha256": "7d20baf22d2b3f00ec308ba8a0b3b6b181a638e9e59a4870b5d598cb158f44b7"
+    "duration": 3.0,
+    "sha256": "bb65d92535c167b248de8fb78d63dce61b2b740c4192f4a905edd7899f7a3ba2",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-3": {
-    "text": "오 곱하기 삼은 십오입니다.",
+    "text": "오삼 십오",
     "file": "table-5-3.mp3",
-    "duration": 3.391,
-    "sha256": "abdae98071e471a38dd2d1a4ffeb53858cce7f3f485408aac070d1d8eec35b1b"
+    "duration": 3.0,
+    "sha256": "efaaeac19304e238f121bc093cc52ff5c62e573bf0e60fd92d3051d30cddedf1",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-4": {
-    "text": "오 곱하기 사는 이십입니다.",
+    "text": "오사 이십",
     "file": "table-5-4.mp3",
-    "duration": 3.739,
-    "sha256": "714ef62883aabbd4b24e5004295b21389d6879384de5a7b7b4b17bdc87d25c70"
+    "duration": 3.0,
+    "sha256": "a86bbb4f0e9aebd37287b791ec1216c6c6c43e1218c6861f45d0553d1a89b653",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-5": {
-    "text": "오 곱하기 오는 이십오입니다.",
+    "text": "오오 이십오",
     "file": "table-5-5.mp3",
-    "duration": 3.437,
-    "sha256": "b0171d098c27019bac736f9420c6cdd9c13156cc383f8ce0a04fd810eac2a2e0"
+    "duration": 3.0,
+    "sha256": "2bea42d24e9873e2ae715e5da0fdf355839bcb19abfba6a0873c4b39c20ad59d",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-6": {
-    "text": "오 곱하기 육은 삼십입니다.",
+    "text": "오육 삼십",
     "file": "table-5-6.mp3",
-    "duration": 3.797,
-    "sha256": "08cf354c85be4d6aceef5f6a9e8712d0ebae34beb83d984cb05595b6fc79782f"
+    "duration": 3.0,
+    "sha256": "bad10291322518ae475cc940024d8e7f8ed52cdba6d3d1c98d7063cbe6bb0db1",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-7": {
-    "text": "오 곱하기 칠은 삼십오입니다.",
+    "text": "오칠 삼십오",
     "file": "table-5-7.mp3",
-    "duration": 4.029,
-    "sha256": "705b36bf7f420999d0efd72ac2853926badf0c6dbc6847f802a80357a7b137ef"
+    "duration": 3.0,
+    "sha256": "f031715f832967a69b1217520004c6c71268b094500bacee5d6eded7d69466cd",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-8": {
-    "text": "오 곱하기 팔은 사십입니다.",
+    "text": "오팔 사십",
     "file": "table-5-8.mp3",
-    "duration": 3.124,
-    "sha256": "ce9e78f509c697fd316cb2625753e67be068b0ba7f698171f8e0ae96d91ee45b"
+    "duration": 3.0,
+    "sha256": "ad4ded242f9e0c160250d383ae6043c2a0f2295e6acab053b17a2dce1598c7f3",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-5-9": {
-    "text": "오 곱하기 구는 사십오입니다.",
+    "text": "오구 사십오",
     "file": "table-5-9.mp3",
-    "duration": 3.391,
-    "sha256": "5ab84795f763c282926514fcca24f1ce90119815ab78619b080fd3d32ef5d19e"
+    "duration": 3.0,
+    "sha256": "ffc64e8b0161ba9179447535a5a4d2ca166e1873ee09bb2f8ff447c9961b6913",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-1": {
-    "text": "육 곱하기 일은 육입니다.",
+    "text": "육일은 육",
     "file": "table-6-1.mp3",
-    "duration": 3.623,
-    "sha256": "c3749cd23dba8ee5698ec6a2fa0eb89933dcd651a56b7c024a24ba57321c06d0"
+    "duration": 3.0,
+    "sha256": "8aa820fa75704253fde7c4a6939d791099d40f21ab9137e963503ee025e28d4d",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-2": {
-    "text": "육 곱하기 이는 십이입니다.",
+    "text": "육이 십이",
     "file": "table-6-2.mp3",
-    "duration": 3.507,
-    "sha256": "4a4acf228807e7822a7ad9e43390e9f062556a4dc9dc5b1b3bdb78cf770315ec"
+    "duration": 3.0,
+    "sha256": "9a5c719f44024f45642f03e2aa84517375b94477c0409dfe30c5c5ee6804bfc1",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-3": {
-    "text": "육 곱하기 삼은 십팔입니다.",
+    "text": "육삼 십팔",
     "file": "table-6-3.mp3",
-    "duration": 3.82,
-    "sha256": "9e2719830a6849bb189b0fbe170989104c91321098fd78a6b9338e527aaf5685"
+    "duration": 3.0,
+    "sha256": "889d591f717c975ade8e0cf669f750ebc7ef4a1b2060f7693e6eada9f9713cbd",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-4": {
-    "text": "육 곱하기 사는 이십사입니다.",
+    "text": "육사 이십사",
     "file": "table-6-4.mp3",
-    "duration": 3.542,
-    "sha256": "1a7153ef13961bc9f2bb34100aca033e818a86440c9734ab302abcac1a016c58"
+    "duration": 3.0,
+    "sha256": "075c8438040a3dbf6655ec3189a4c77aebd5026a17b6a9ca666e96bd7c3eb9e7",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-5": {
-    "text": "육 곱하기 오는 삼십입니다.",
+    "text": "육오 삼십",
     "file": "table-6-5.mp3",
-    "duration": 3.46,
-    "sha256": "8f3c606115002edeb6c66fc004c061c0adb2237d906eed0d5d2a5732fe540872"
+    "duration": 3.0,
+    "sha256": "af5abf845b2bdc4c39e34760d44b6cd82cbdf29791b7d17b6e67c4a92ffb3645",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-6": {
-    "text": "육 곱하기 육은 삼십육입니다.",
+    "text": "육육 삼십육",
     "file": "table-6-6.mp3",
-    "duration": 4.157,
-    "sha256": "d6094dffa96246d1a06833a0f7ae72b2f6ea139290d5cc772c5a55f242c90bfc"
+    "duration": 3.0,
+    "sha256": "46a9d76444937a3c66764c3f636b69c9bbbe3bb645b7ea7fdde2345af5861ec2",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-7": {
-    "text": "육 곱하기 칠은 사십이입니다.",
+    "text": "육칠 사십이",
     "file": "table-6-7.mp3",
-    "duration": 3.646,
-    "sha256": "3a9a1b50a06c2d320fdacc01ebe0ccde23ff0f70dd8c22c33b1ff6e566c0e7f1"
+    "duration": 3.0,
+    "sha256": "a375ddc8d11ad3918c04a8f650d25be79d4411d6f968d1663df84cf3d8a7dd83",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-8": {
-    "text": "육 곱하기 팔은 사십팔입니다.",
+    "text": "육팔 사십팔",
     "file": "table-6-8.mp3",
-    "duration": 3.797,
-    "sha256": "3c13bafce26914dd2a7db030ab505f39ea1a8808d0745516d6888f839832187d"
+    "duration": 3.0,
+    "sha256": "838839f1a7b59bddfe1ce3143f0b788c73b0296f63e270a6fcc1ae9025841ea7",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-6-9": {
-    "text": "육 곱하기 구는 오십사입니다.",
+    "text": "육구 오십사",
     "file": "table-6-9.mp3",
-    "duration": 4.099,
-    "sha256": "d111972c8f8bb24f8b597db84e997a5e4f25191c40e1e6a82eecc057014e44c3"
+    "duration": 3.0,
+    "sha256": "1d320fdc92b66c14b1110c3c87ced6565199b255a5567ed0b5194e748f60ef55",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-1": {
-    "text": "칠 곱하기 일은 칠입니다.",
+    "text": "칠일은 칠",
     "file": "table-7-1.mp3",
-    "duration": 3.251,
-    "sha256": "0dc40559be71d63c0215e755f35dfb6e24c7f327d7ea13c44771ba7060daadbc"
+    "duration": 3.0,
+    "sha256": "4a479d13a7551d3dcf753753637ece901bfde44062efc6c32f2ee5941210cc14",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-2": {
-    "text": "칠 곱하기 이는 십사입니다.",
+    "text": "칠이 십사",
     "file": "table-7-2.mp3",
-    "duration": 3.089,
-    "sha256": "939dc1c4e06c84228f01b4c81533a5f27c2258675fb5181afc37528c55257cdb"
+    "duration": 3.0,
+    "sha256": "54c78df79351b95e47fdb719574c2383bfe8aeff8d10895f9a4d7848266cc904",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-3": {
-    "text": "칠 곱하기 삼은 이십일입니다.",
+    "text": "칠삼 이십일",
     "file": "table-7-3.mp3",
-    "duration": 3.844,
-    "sha256": "43875626049befc6eded0788310b13bb70bf8f0b47d8fe7f416e315bb300dac3"
+    "duration": 3.0,
+    "sha256": "f3575345cb9eb2706214ba20beb05b96439c758efff12ce848eeb56d1537c5c9",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-4": {
-    "text": "칠 곱하기 사는 이십팔입니다.",
+    "text": "칠사 이십팔",
     "file": "table-7-4.mp3",
-    "duration": 3.484,
-    "sha256": "f70361e7c5082e3bd96c700790506ee94b87c8318dc194783302cc2c0647f19c"
+    "duration": 3.0,
+    "sha256": "771f3f9682a861372c5ae8fbdce1cfce7b033ab3ec9cd2a53df9ac510a08a18a",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-5": {
-    "text": "칠 곱하기 오는 삼십오입니다.",
+    "text": "칠오 삼십오",
     "file": "table-7-5.mp3",
-    "duration": 3.426,
-    "sha256": "979ede312251f25b723487f77385f6eb2c2e2fb50114c63b9dffbbfa214e42a2"
+    "duration": 3.0,
+    "sha256": "968161fef8a4c01b813136f25cd021d885fdf0a55e361d5f60fd2582f6ba9041",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-6": {
-    "text": "칠 곱하기 육은 사십이입니다.",
+    "text": "칠육 사십이",
     "file": "table-7-6.mp3",
-    "duration": 3.31,
-    "sha256": "6e9aba8f0de9551406ca9984594ec3318f12b652116d4a82cf4eca78f01014a4"
+    "duration": 3.0,
+    "sha256": "286825ad081bae4d51fcf20a608717df29d4e6b821d8b20beef3f5deb0267e24",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-7": {
-    "text": "칠 곱하기 칠은 사십구입니다.",
+    "text": "칠칠 사십구",
     "file": "table-7-7.mp3",
-    "duration": 3.704,
-    "sha256": "21008c950d0acb5c1e15f42ec2b897332048eef898e62dc8aa25504c17321710"
+    "duration": 3.0,
+    "sha256": "979e7ed482c1a8ea7310d367c8ba7ba182a305f060b2b1bf9ad0472440f7add1",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-8": {
-    "text": "칠 곱하기 팔은 오십육입니다.",
+    "text": "칠팔 오십육",
     "file": "table-7-8.mp3",
-    "duration": 3.809,
-    "sha256": "62747a9f0980104403274fd16007f2629c9efe16a5450cdfd3620ace78919781"
+    "duration": 3.0,
+    "sha256": "4c757b58f82c676e257b9d976981df2a70656de97194a93d388cc1950fe23908",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-7-9": {
-    "text": "칠 곱하기 구는 육십삼입니다.",
+    "text": "칠구 육십삼",
     "file": "table-7-9.mp3",
-    "duration": 3.96,
-    "sha256": "267b45023574b39b11ae8ce40016f48a9830a5664b1fca0299c7a7aac302a45f"
+    "duration": 3.0,
+    "sha256": "767359b2d1c94c81a58d8b7ef5222b4130cf70e5a1d57233792b5f03f4f5e656",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-1": {
-    "text": "팔 곱하기 일은 팔입니다.",
+    "text": "팔일은 팔",
     "file": "table-8-1.mp3",
-    "duration": 3.472,
-    "sha256": "f059f99116f59befa76259c372bab475b81a24de3689dba31644e708d83da610"
+    "duration": 3.0,
+    "sha256": "fd2e345573af93d0e393f11c52addf72def0e7a4bee56387628eefa4c5935b3a",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-2": {
-    "text": "팔 곱하기 이는 십육입니다.",
+    "text": "팔이 십육",
     "file": "table-8-2.mp3",
-    "duration": 3.449,
-    "sha256": "41f8303607c6db272090ed6b56a9436755497d41d0117901a8ee079b3d0d4dbb"
+    "duration": 3.0,
+    "sha256": "cc207884d4dc0e98d4e69989a8910b2a07eb2fffb057e5fb095ce22c3b7cad02",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-3": {
-    "text": "팔 곱하기 삼은 이십사입니다.",
+    "text": "팔삼 이십사",
     "file": "table-8-3.mp3",
-    "duration": 3.437,
-    "sha256": "eaf3c3de30a42810d6e7b0dacb6ed088b7698945afa4747d97d3b1cd76a75a3b"
+    "duration": 3.0,
+    "sha256": "ecc919c4a09c51e2043080b85b38f2806b407acd159502e7dd35d147172f7f63",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-4": {
-    "text": "팔 곱하기 사는 삼십이입니다.",
+    "text": "팔사 삼십이",
     "file": "table-8-4.mp3",
-    "duration": 3.635,
-    "sha256": "346def62221d1d4a72ee4d4e5be17eb7f6ae2feb70d6943927ee76880d45cc9d"
+    "duration": 3.0,
+    "sha256": "ce0613f3f2b373531bce09ee7c8c1273179873dcef7ab8e98b2346b47ea037f9",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-5": {
-    "text": "팔 곱하기 오는 사십입니다.",
+    "text": "팔오 사십",
     "file": "table-8-5.mp3",
-    "duration": 3.286,
-    "sha256": "ef4b962dd0cad9c5fc9f30fbbc8679c7046e96f5993ac2a653e461cd4520f094"
+    "duration": 3.0,
+    "sha256": "4a8e27e0137f085a32220e25b48384d7fdb1829f03c893fabee43cd1fa297944",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-6": {
-    "text": "팔 곱하기 육은 사십팔입니다.",
+    "text": "팔육 사십팔",
     "file": "table-8-6.mp3",
-    "duration": 3.658,
-    "sha256": "25045113726282b62530708d6c1562049a5b08a661bcc8c0339a95de4746b01f"
+    "duration": 3.0,
+    "sha256": "0d519648c21a148c1ec9ccbdd179003dc8ccb403838cd066f84cf996950c56b8",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-7": {
-    "text": "팔 곱하기 칠은 오십육입니다.",
+    "text": "팔칠 오십육",
     "file": "table-8-7.mp3",
-    "duration": 3.577,
-    "sha256": "daa0183e776b7242898820f3e5b290318485708b672d4fd3aa266d8bcdfdd895"
+    "duration": 3.0,
+    "sha256": "b25dbc219ca64c6974542d622e5deaab88adc047df29300ddf36617bba4ec13f",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-8": {
-    "text": "팔 곱하기 팔은 육십사입니다.",
+    "text": "팔팔 육십사",
     "file": "table-8-8.mp3",
-    "duration": 4.169,
-    "sha256": "b0e53d6956cce33fd09814f1fd17eb80cee06b7301c54fd09258a7872987f18d"
+    "duration": 3.0,
+    "sha256": "e20b6a959a3f6b2c686a0c5428cfd03c8836b21e8b2103426b56f36aa8b9438c",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-8-9": {
-    "text": "팔 곱하기 구는 칠십이입니다.",
+    "text": "팔구 칠십이",
     "file": "table-8-9.mp3",
-    "duration": 3.809,
-    "sha256": "ad196fcaa592de05fe09f2468ea64db14781d2ee49bfdfddb386c8ed3a5432d7"
+    "duration": 3.0,
+    "sha256": "ddb08a462882738886f667968d2a1b42e1ffe310a1421901ec46c22f51c2b382",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-1": {
-    "text": "구 곱하기 일은 구입니다.",
+    "text": "구일은 구",
     "file": "table-9-1.mp3",
-    "duration": 3.472,
-    "sha256": "7c698e09e50b6b352bd58d63f82cdd4eb4b6bd45e3ff7777200c834df7e0fd47"
+    "duration": 3.0,
+    "sha256": "3b5a16a91c40ee9abae2a29837fb3c18467541eecab704552cfa0942d8379525",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-2": {
-    "text": "구 곱하기 이는 십팔입니다.",
+    "text": "구이 십팔",
     "file": "table-9-2.mp3",
-    "duration": 3.82,
-    "sha256": "cbf2a21e97370ebb4ff9a88503846c29ff355bb66b8d292777573b90126c3a3a"
+    "duration": 3.0,
+    "sha256": "715c3c281661feebc616957e0d07f38046aaf3d9aa1bc362eeb61652512eb497",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-3": {
-    "text": "구 곱하기 삼은 이십칠입니다.",
+    "text": "구삼 이십칠",
     "file": "table-9-3.mp3",
-    "duration": 3.46,
-    "sha256": "bde8ea65852d102f16b043ace5ec2b9a2f7bad899d514090d4ed64e51eed6959"
+    "duration": 3.0,
+    "sha256": "fffc36dd4a43d0336ffae3c3bfacaf193b6c6320f5ae31e1e9488b13a9930e65",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-4": {
-    "text": "구 곱하기 사는 삼십육입니다.",
+    "text": "구사 삼십육",
     "file": "table-9-4.mp3",
-    "duration": 3.971,
-    "sha256": "aa09df30656f6ed83f1c1e02e97787bbf1faa54ae1d57046763259c31d657c96"
+    "duration": 3.0,
+    "sha256": "b6b222656fe06c601fd5ce36ecee9e7dd06f892c3786a34f33ed4459eb7a65c2",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-5": {
-    "text": "구 곱하기 오는 사십오입니다.",
+    "text": "구오 사십오",
     "file": "table-9-5.mp3",
-    "duration": 4.041,
-    "sha256": "ad01bef930524e74a3bb151879424e1fea5e6aaa8d48eca4702d5141f7830d74"
+    "duration": 3.0,
+    "sha256": "cef5bb20426a36fc97a26a23e7a9247372ad00335400edebe10462c10b82885a",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-6": {
-    "text": "구 곱하기 육은 오십사입니다.",
+    "text": "구육 오십사",
     "file": "table-9-6.mp3",
-    "duration": 3.878,
-    "sha256": "c88ab2df4a1422c40e4e9cb1051273d3e1b361694dca29c900c217c6ebf5b219"
+    "duration": 3.0,
+    "sha256": "0bbc852090b324844ba5707e56c69dd24d77eb58e0d3c0cc1409bc71fc533040",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-7": {
-    "text": "구 곱하기 칠은 육십삼입니다.",
+    "text": "구칠 육십삼",
     "file": "table-9-7.mp3",
-    "duration": 4.157,
-    "sha256": "59a138d0ca995ab58a0b1e0d55abe32c7418c5e52be620a7cff8da1c8dd1d979"
+    "duration": 3.0,
+    "sha256": "5ecf1cb1fc4719c9ef6eed376b96af1505de9b487e46576d4926d51c9281b812",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-8": {
-    "text": "구 곱하기 팔은 칠십이입니다.",
+    "text": "구팔 칠십이",
     "file": "table-9-8.mp3",
-    "duration": 3.402,
-    "sha256": "e62cc05b60278efa51263bd95547aa4b70b6054bda624e11785a7a5671880573"
+    "duration": 3.0,
+    "sha256": "a1099467631c31108a635fa55bc8e42691dc9da25cfa8cd191a2bf6381edbe8b",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   },
   "table-9-9": {
-    "text": "구 곱하기 구는 팔십일입니다.",
+    "text": "구구 팔십일",
     "file": "table-9-9.mp3",
-    "duration": 3.53,
-    "sha256": "e8bd1f872e748290441dff903db582547f5ec9f30e9f38fea2981625de68adc2"
+    "duration": 3.0,
+    "sha256": "59705dcf1f1722b4f0a5eafb8f0da40f0bc5f1fac9251377322f2fabcd29598f",
+    "bpm": 80,
+    "beats": 4,
+    "answerAt": 1.5
   }
 }

@@ -193,7 +193,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
  <p id="storyVoiceStatus"></p><div class="row"><button id="storyReplay" class="sm">🔊 내레이션 다시 듣기</button><button id="storyStart" class="big">작전 시작!</button><button id="resetFromStory" class="sm">성장 초기화 · 처음으로</button></div>
 </div>
 <script src="kaiju.js?v=ae83f8f342d7"></script>
-<script src="campaign.js?v=57f487c1bec2"></script>
+<script src="campaign.js?v=19656a033b14"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -936,9 +936,9 @@ try {
   if (saved && Object.keys(progress).every(k => Number.isSafeInteger(saved[k]) && saved[k] >= (k === 'round' || k === 'level' ? 1 : 0) && saved[k] <= 1000000)) progress = {...progress,...saved};
 } catch(e) {}
 function saveProgress() { try { const data=JSON.stringify(progress);localStorage.setItem('mb_growth',data);return localStorage.getItem('mb_growth')===data; } catch(e) {return false;} }
-const heroMaxHp = (level=progress.level) => Math.round((LEADER.hp+(level-1)*250)*.7);
+const heroMaxHp = (level=progress.level) => Math.round((LEADER.hp+(level-1)*250)*.35);
 function refreshSavedGrowth(){ $('savedGrowthSummary').textContent=`저장된 성장: STAGE ${progress.round} · Lv.${progress.level} · ${evolutionName()} · 공격 +${progress.attack} / 방어 +${progress.defense}`; }
-const xpNeeded = () => 40 + (progress.level-1)*20;
+const xpNeeded = () => 80 + (progress.level-1)*40;
 const evolution = () => progress.level >= 8 ? 3 : progress.level >= 5 ? 2 : progress.level >= 3 ? 1 : 0;
 const evolutionName = () => ['고질라','신 고질라','이볼브드 고질라','버닝 고질라'][evolution()];
 const battleDifficulty = () => DIFF * (1 + (progress.round-1)*.12);
@@ -949,7 +949,7 @@ function gainXP(amount) {
   let levels = 0;
   while (progress.xp >= xpNeeded()) { progress.xp -= xpNeeded(); progress.level++; levels++; }
   if (levels) {
-    G.ally.maxHp = heroMaxHp(); G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+350*levels);
+    G.ally.maxHp = heroMaxHp(); G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+175*levels);
     applyEvolution(); banner(evolution() > oldEvolution ? `✨ ${evolutionName()} 진화!` : `⭐ 레벨 ${progress.level}!`);
   }
   saveProgress();

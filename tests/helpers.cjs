@@ -9,7 +9,7 @@ async function installVoices(page,mode='auto'){
    pause(){this.paused=true;this.id++;}
    play(){
     if(mode==='error')return Promise.reject(Object.assign(new Error('media unavailable'),{name:'NotSupportedError'}));
-    this.paused=false;this.ended=false;const id=++this.id,key=this.src.split('/').at(-1).replace('.mp3','');
+    this.paused=false;this.ended=false;const id=++this.id,key=this.src.split('?')[0].split('/').at(-1).replace('.mp3','');
     window.__recorded.push({key,src:this.src});window.__spoken.push({text:voiceTexts[key]||key,lang:'ko-KR'});
     if(mode!=='manual')queueMicrotask(()=>{if(this.id!==id||this.paused)return;this.ended=true;this.currentTime=this.duration;this.onended?.();});
     return Promise.resolve();

@@ -40,10 +40,10 @@ const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
     return {airborne:G.enemy.airborne,healed:G.ally.hp>hp,kongCannot:!canHit(kong,G.enemy),mechaCan:!!canHit(mecha,G.enemy),deck:stagePlan().deck};
    });assert.ok(forest.airborne&&forest.healed&&forest.kongCannot&&forest.mechaCan);assert.ok(forest.deck.filter(t=>t==='minibot').length>=3);
    const healer=await page.evaluate(()=>{
-    G.units=[];G.ally.x=300;G.ally.y=820;G.ally.hp=2500;
+    G.units=[];G.ally.x=300;G.ally.y=820;G.ally.hp=G.ally.maxHp*.5;const initialHp=G.ally.hp;
     const moth=spawnUnit('lumina',1,300,760)[0],foe=spawnUnit('crab',-1,300,650)[0];moth.born=foe.born=0;foe.cd=999;foe.d={...foe.d,spd:0};
     const hp=foe.hp;for(let i=0;i<110;i++)update(.05);
-    return {healed:G.ally.hp>2500,noAttack:foe.hp===hp && !G.projs.some(p=>p.side===1),dmg:moth.d.dmg,role:moth.d.role};
+    return {healed:G.ally.hp>initialHp,noAttack:foe.hp===hp && !G.projs.some(p=>p.side===1),dmg:moth.d.dmg,role:moth.d.role};
    });assert.ok(healer.healed&&healer.noAttack);assert.equal(healer.dmg,0);
    const mortar=await page.evaluate(()=>{
     G.units=[];G.projs=[];G.hitStop=0;const gun=spawnUnit('spider',1,300,700)[0];gun.born=0;
@@ -89,8 +89,8 @@ const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
    await page.locator(`#lessonReviewChoices button:not([data-answer="${correct}"])`).first().click();
    assert.equal(await page.evaluate(()=>G.lesson.reviewIndex),0);assert.equal(await page.locator('#lessonContinue').isDisabled(),true);
    await completeLesson(page);
-   const spoken=await page.evaluate(()=>__spoken.filter(s=>s.text.includes(' 곱하기 ')));
-   assert.equal(spoken.length,9);assert.equal(spoken[0].text,'이 곱하기 일은 이입니다.');assert.equal(spoken[8].text,'이 곱하기 구는 십팔입니다.');
+   const spoken=await page.evaluate(()=>__spoken.filter(s=>/^(이일은|이[이삼사오육칠팔구]) /.test(s.text)));
+   assert.equal(spoken.length,9);assert.equal(spoken[0].text,'이일은 이');assert.equal(spoken[8].text,'이구 십팔');
    assert.equal(await page.locator('#storyScr').isVisible(),true);assert.equal(await page.evaluate(()=>progress.round),2);
    await page.locator('#storyStart').click();await page.locator('#tacticsBtn').click();
    const time=await page.evaluate(()=>G.left);await page.evaluate(()=>update(10));assert.equal(await page.evaluate(()=>G.left),time);
