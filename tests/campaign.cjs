@@ -66,8 +66,10 @@ const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
    const valley=await page.evaluate(()=>{
     progress.round=3;newGame();G.stageState.clock=6;tickCampaign(.1);const closed=G.enemy.armor;
     G.stageState.clock=14;tickCampaign(.1);
-    return {closed,open:G.enemy.armor,flying:campaignSpeed({d:{fly:1},y:500}),ground:campaignSpeed({d:{fly:0},y:500})};
-   });assert.ok(valley.closed>valley.open && valley.flying<1 && valley.ground>1);
+    G.ally.x=300;G.ally.y=500;const healer=spawnUnit('lumina',1,300,800)[0];tickHealer(healer,.5);const windMove=Math.hypot(healer.x-300,healer.y-800);
+    progress.round=1;healer.x=300;healer.y=800;tickHealer(healer,.5);const normalMove=Math.hypot(healer.x-300,healer.y-800);progress.round=3;
+    return {closed,open:G.enemy.armor,windMove,normalMove,flying:campaignSpeed({d:{fly:1},y:500}),ground:campaignSpeed({d:{fly:0},y:500})};
+   });assert.ok(valley.closed>valley.open && valley.flying<1 && valley.ground>1 && valley.windMove<valley.normalMove*.8);
    const ocean=await page.evaluate(()=>{
     progress.round=4;newGame();G.running=true;G.nextMission=999;G.aiT=999;G.enemy.cd=999;G.stageState.nextHazard=999;G.enemy.hp-=500;
     const s=spawnUnit('frostwing',1,300,250)[0];s.born=0;unitAttack(s,G.enemy);s.cd=999;

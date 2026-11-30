@@ -44,7 +44,7 @@ function tickHealer(u,dt){
  u.walk=false;
  if(!u.d.build){
   const gx=clamp(follow.x+45,70,W-70),gy=clamp(follow.y+(u.side>0?80:-80),70,H-45),[wx,wy]=waypoint(u,gx,gy),dx=wx-u.x,dy=wy-u.y,dist=Math.hypot(dx,dy);
-  if(dist>30){u.walk=true;u.x+=dx/dist*Math.min(dist,u.d.spd*dt);u.y+=dy/dist*Math.min(dist,u.d.spd*dt);u.face=dx>=0?1:-1;}
+  if(dist>30){u.walk=true;u.x+=dx/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1));u.y+=dy/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1));u.face=dx>=0?1:-1;}
  }
  u.healT-=dt;
  if(u.healT<=0){u.healT=u.d.healInterval||1;healAround(u,u.d.healArea,u.d.healAmt);G.fx.push({k:'healwave',x:u.x,y:u.y-25,r:u.d.healArea,t:0});}
