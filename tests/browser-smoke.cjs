@@ -52,14 +52,15 @@ const assert=require('node:assert/strict');
    });
    assert.ok(balance.out>100 && balance.incoming<100);
    await solve();await page.getByRole('button',{name:'🦖 부하 소환',exact:false}).click();
-   await page.locator('#rewardChoices').getByRole('button',{name:'마그마킹',exact:false}).click();
+   await page.locator('#rewardChoices').getByRole('button',{name:'킹기도라',exact:false}).click();
    assert.equal(await page.evaluate(()=>G.deployed),1);
    assert.ok(await page.evaluate(()=>G.units.some(u=>u.side===1 && u.type==='magma' && u.hp===2430)));
    await solve();await page.getByRole('button',{name:'⚡ 특수기술 발동',exact:false}).click();
    await page.getByRole('button',{name:'🛡️ 보호막',exact:false}).click();
    assert.ok(await page.evaluate(()=>G.ally.sh>0));
    await solve();await page.getByRole('button',{name:'⚡ 특수기술 발동',exact:false}).click();
-   await page.getByRole('button',{name:'⚡ 플라즈마 브레스',exact:false}).click();
+   await page.getByRole('button',{name:'💚 재생 파동',exact:false}).click();
+   await page.locator('#spBtn').click();
    assert.ok(await page.evaluate(()=>!!G.beam));
    await page.waitForFunction(()=>!G.beam);
    const leveling=await page.evaluate(()=>{

@@ -121,7 +121,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
     <div id="banner"></div>
     <div id="pad"><div id="knob"></div></div>
     <div id="btns">
-      <button id="spBtn" class="abtn"><div class="spf"></div><span>🧮<br>문제 풀고<br>보상 받기</span></button>
+      <button id="spBtn" class="abtn"><div class="spf"></div><span>🔥<br>파이어 브레스<br><small id="breathTime">준비 완료</small></span></button>
       <button id="atkBtn" class="abtn"><div class="cdv"></div><span>💥<br>광선</span></button>
     </div>
     <button id="mute" aria-label="소리 켜기/끄기">🔊</button>
@@ -133,12 +133,12 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 
 <div id="startScr" class="overlay">
   <h1>몬스터 배틀</h1>
-  <p>🕹️ 볼트렉스를 조종해 적 대장을 쓰러뜨려요!<br>
+  <p>🕹️ 고질라를 조종해 적 대장을 쓰러뜨려요!<br>
   🧮 <b>수학 문제 정답 → 보상 한 가지 선택!</b><br>⚔️ 공격력 · 🛡️ 방어력 · ⚡ 특수기술 · 🦖 부하 소환<br>
-  🌱 초급은 한 자리 덧셈·뺄셈부터! 승리하면 다음 라운드로.<br>⭐ 적을 물리쳐 레벨을 올리고 볼트렉스를 진화시켜요.</p>
+  🔥 파이어 브레스는 문제 없이 60초마다 충전!<br>🌱 초급은 한 자리 덧셈·뺄셈부터! 승리하면 도시·숲·계곡·바다 다음 스테이지로!<br>⭐ 적을 물리쳐 레벨을 올리고 고질라를 진화시켜요.</p>
   <div id="diff"><button data-d="0.95" class="on">🙂 초급</button><button data-d="1.3">😎 보통</button><button data-d="1.5">🔥 어려움</button></div>
   <div class="row"><button class="sm" id="deckBtn">🃏 덱 편성</button><button class="big" id="startBtn">작전 개시!</button><button class="sm" id="resetProgress">성장 초기화</button></div>
-  <div class="pc">PC: 방향키/WASD = 이동 · Z = 일반 공격 · X = 문제 풀기 (스페이스 = 광선) · 숫자 1~4 = 문제 풀기 · Q W E R = 미션 정답 · M = 소리</div>
+  <div class="pc">PC: 방향키/WASD = 이동 · Z = 일반 공격 · X/Shift = 파이어 브레스 (스페이스 = 광선) · 숫자 1~4 = 문제 풀기 · Q W E R = 미션 정답 · M = 소리</div>
 </div>
 <div id="deckScr" class="overlay hidden">
   <div id="deckInfo">덱 편성 — 8장을 고르세요 (0/8)</div>
@@ -155,6 +155,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
   <h1 id="rewardTitle">🎁 정답 보상</h1><p id="rewardInfo">한 가지를 골라요. 고르는 동안 전투는 멈춰요.</p>
   <div id="rewardChoices"></div><button id="rewardBack" class="sm hidden">이전 보상으로</button>
 </div>
+<script src="kaiju.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -313,7 +314,7 @@ function rivet(c,x,y,r=2){c.fillStyle=C("#152133");ell(c,x,y,r+1,r+1);c.fillStyl
 function jewel(c,x,y,r,col){c.fillStyle=C(col);poly(c,[[x,y-r],[x+r*.65,y],[x,y+r],[x-r*.65,y]]);c.fillStyle=C("rgba(255,255,255,.65)");poly(c,[[x,y-r],[x,y],[x-r*.65,y]]);}
 function motes(c,t,x,y,col,n=4,spread=22){if(FLASH)return;c.save();c.fillStyle=col;for(let i=0;i<n;i++){const p=(t*.55+i/n)%1;c.globalAlpha=1-p;ell(c,x+Math.sin(i*2.4+t)*spread,y-p*spread*1.8,2-p,2-p);}c.restore();}
 
-/* ---- 아군 대장: 볼트렉스 (번개 뿔 사족 괴수) ---- */
+/* ---- 아군 대장: 고질라 (번개 뿔 사족 괴수) ---- */
 function drawVoltrex(c, t, u) {
   const br = Math.sin(t * 2.2) * 2.5, open = u.open || 0, gl = 0.6 + 0.4 * Math.sin(t * 5);
   const tw = Math.sin(t * 1.6) * 8;
@@ -354,7 +355,7 @@ function drawVoltrex(c, t, u) {
 }
 const VOLT_MOUTH = [142, -91];
 
-/* ---- 적 대장: 메카 크라켄 (전차 위 기계 문어) ---- */
+/* ---- 적 대장: 메카고질라 (전차 위 기계 문어) ---- */
 function tentacle(c, x, y, t, ph, col, a0) {
   let a = a0;
   for (let i = 0; i < 10; i++) {
@@ -750,7 +751,7 @@ function drawChargeIcon(c) {
   c.shadowBlur = 0;
 }
 
-/* ---- 볼트렉스 탑뷰 (등이 보이는 시점, 머리가 +x 방향) ---- */
+/* ---- 고질라 탑뷰 (등이 보이는 시점, 머리가 +x 방향) ---- */
 const VOLT_TOP_MOUTH = [118, 0];
 function drawVoltrexTop(c, t, u) {
   const gl = 0.6 + 0.4 * Math.sin(t * 5), sw = u.walk ? Math.sin(t * 8) : 0, open = u.open || 0;
@@ -855,6 +856,7 @@ const DEFS = {
   minibot:   { name: '꼬마 로봇', cost: 3, hp: 105, dmg: 29, range: 18,  spd: 95,  rate: 0.75, r: 9, sc: 0.62, count: 4, draw: drawMinibot },
   missile:   { name: '미사일',   cost: 4, spell: 1, radius: 80, dmg: 250, icon: drawMissileIcon }
 };
+installKaijuCharacters();
 for (const d of Object.values(DEFS)) { if (d.sc) d.sc *= 1.55; if (d.r) d.r = Math.round(d.r * 1.15); }
 const ALL_CARDS = ['lumina', 'jetshark', 'sparkmite', 'firebat', 'shield', 'charge', 'spring', 'rockarma', 'thunder', 'crystal', 'frostwing', 'spider', 'ironturtle', 'magma'];
 for (const type of ALL_CARDS) { const d = DEFS[type]; if (d.hp) d.hp = Math.round(d.hp*1.8); if (d.dmg) d.dmg = Math.round(d.dmg*1.5); }
@@ -862,7 +864,7 @@ const SUMMON_CARDS = ALL_CARDS.filter(type => !DEFS[type].spell);
 const RECO_DECK = ['lumina', 'jetshark', 'sparkmite', 'rockarma', 'firebat', 'crystal', 'frostwing', 'magma'];
 const ENEMY_DECK = ['drone', 'crab', 'bulwark', 'laser', 'minibot', 'missile', 'drone', 'crab'];
 const LEADER = { hp: 5000, dmg: 62, range: 205, rate: 1.1, r: 48 };
-const HERO = { spd: 125, shotDmg: 150, shotLen: 330, shotW: 26, biteCd: 0.9, turn: 9 };   // 볼트렉스 직접 조종
+const HERO = { spd: 125, shotDmg: 150, shotLen: 330, shotW: 26, biteCd: 0.9, turn: 9, breathCooldown:60 };   // 고질라 직접 조종
 // Growth persists between rounds and reloads. Invalid storage is ignored.
 let DIFF = .95;
 const freshProgress = () => ({round:1, level:1, xp:0, attack:0, defense:0});
@@ -874,9 +876,9 @@ try {
 function saveProgress() { try { localStorage.setItem('mb_growth',JSON.stringify(progress)); } catch(e) {} }
 const xpNeeded = () => 40 + (progress.level-1)*20;
 const evolution = () => progress.level >= 8 ? 3 : progress.level >= 5 ? 2 : progress.level >= 3 ? 1 : 0;
-const evolutionName = () => ['볼트렉스','썬더 볼트렉스','스톰 볼트렉스','궁극 볼트렉스'][evolution()];
+const evolutionName = () => ['고질라','신 고질라','에볼브드 고질라','버닝 고질라'][evolution()];
 const battleDifficulty = () => DIFF * (1 + (progress.round-1)*.12);
-function applyEvolution() { G.ally.sc = .48 + evolution()*.055; }
+function applyEvolution() { G.ally.sc = .7 + evolution()*.045; }
 function gainXP(amount) {
   progress.xp += amount;
   const oldEvolution = evolution();
@@ -908,6 +910,7 @@ function building(c, x, y, w, h, col, burn) {
 function buildBG() {
   const c = bg.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
   FIRES.length = 0;
+  if(currentStage().key!=='city'){buildNatureBG(currentStage());return;}
   c.fillStyle = '#2b2d36'; c.fillRect(0, 0, W, H);
   for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; c.fillRect(rnd(0, W), rnd(0, H), rnd(8, 30), rnd(8, 30)); }
   c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1;
@@ -981,13 +984,14 @@ function newGame() {
   G = {
     running: false, over: false, t: 0, left: 180, eEnergy: 3, reward: null, hitStop:0, impactCooldown:0, units: [], projs: [], parts: [], fx: [], shake: 0,
     eHand: edeck.slice(0, 4), eQueue: edeck.slice(4),
-    special: 0, beam: null, mission: null, nextMission: 5, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
+    special: 1, beam: null, mission: null, nextMission: 5, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
     ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.48, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
     enemy: { side: -1, x: W / 2, y: 96,  hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.7, face: -1 }
   };
   G.ally.hp = G.ally.maxHp = LEADER.hp + (progress.level-1)*250;
   G.enemy.hp = G.enemy.maxHp = Math.round(LEADER.hp*(1+(progress.round-1)*.15));
-  applyEvolution();
+  G.enemy.kaiju=currentStage().boss;
+  buildBG(); applyEvolution();
   $('rewardScr').classList.add('hidden');
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
   buildHand();
@@ -1059,10 +1063,9 @@ function boom(x, y, s) {
 }
 function mouthOf(L) {
   if (L.side > 0) {
-    const lx = VOLT_TOP_MOUTH[0] * L.sc, c = Math.cos(L.ang), s = Math.sin(L.ang);
-    return [L.x + lx * c, L.y - 10 + lx * s];
+    return [L.x+(Math.cos(L.ang)>=0?1:-1)*45*L.sc,L.y-115*L.sc];
   }
-  return [L.x - KRAKEN_EYE[0] * L.sc, L.y + 34 + KRAKEN_EYE[1] * L.sc];
+  return [L.x-45*L.sc,L.y+34-115*L.sc];
 }
 function fire(from, to, dmg, col, aoe = 0, big = false, slow = false) {
   const [sx, sy] = from.leader ? mouthOf(from) : center(from);
@@ -1208,8 +1211,8 @@ function showRewards(section='main') {
   const power=G.reward.power;
   if(section==='main') {
     rewardButton(`⚔️ 공격력 +${power}`,'일반 공격·기술·아군 공격이 강해져요',()=>claimReward('attack'));
-    rewardButton(`🛡️ 방어력 +${power}`,'볼트렉스와 아군이 받는 피해가 줄어요',()=>claimReward('defense'));
-    rewardButton('⚡ 특수기술 발동','브레스·번개·보호막·돌격 중 선택',()=>showRewards('skill'));
+    rewardButton(`🛡️ 방어력 +${power}`,'고질라와 아군이 받는 피해가 줄어요',()=>claimReward('defense'));
+    rewardButton('⚡ 특수기술 발동','번개·보호막·돌격·회복 중 선택',()=>showRewards('skill'));
     rewardButton('🦖 부하 소환','내 덱에서 한 종류를 골라 즉시 출격!',()=>showRewards('summon'));
   } else if(section==='summon') {
     for(const type of deck.filter(t=>!DEFS[t].spell)) {
@@ -1217,9 +1220,9 @@ function showRewards(section='main') {
       rewardButton(d.name,`체력 ${d.hp} · 공격 ${d.dmg}${d.count ? ` · ${d.count}마리` : ''}`,()=>claimReward('summon',type));
     }
   } else {
-    rewardButton('⚡ 플라즈마 브레스','바라보는 방향으로 즉시 발사',()=>claimReward('skill','beam'));
+    rewardButton('💚 재생 파동','최대 체력의 25%를 즉시 회복',()=>claimReward('skill','heal'));
     rewardButton('🌩️ 번개 폭풍','가장 가까운 적에게 범위 공격',()=>claimReward('skill','thunder'));
-    rewardButton('🛡️ 보호막','볼트렉스와 주변 아군 보호',()=>claimReward('skill','shield'));
+    rewardButton('🛡️ 보호막','고질라와 주변 아군 보호',()=>claimReward('skill','shield'));
     rewardButton('🔥 전군 돌격','7초 동안 아군 속도·공격 강화',()=>claimReward('skill','charge'));
   }
   $('rewardChoices').querySelector('button')?.focus();
@@ -1228,7 +1231,7 @@ function claimReward(kind,type) {
   if(!G.running || !G.reward) return;
   if(!['attack','defense','summon','skill'].includes(kind)) return;
   if(kind==='summon' && (!deck.includes(type) || DEFS[type].spell)) return;
-  if(kind==='skill' && !['beam','thunder','shield','charge'].includes(type)) return;
+  if(kind==='skill' && !['heal','thunder','shield','charge'].includes(type)) return;
   const power=G.reward.power;
   G.reward=null; $('rewardScr').classList.add('hidden'); G.nextMission=12;
   input.keys.clear(); input.x=input.y=0;
@@ -1237,7 +1240,7 @@ function claimReward(kind,type) {
   } else if(kind==='summon') {
     const x=clamp(G.ally.x,90,W-90), y=clamp(G.ally.y-65,ALLY_ZONE+30,H-70);
     spawnUnit(type,1,x,y); G.deployed++; SFX.summon(); banner(`${DEFS[type].name} 출격!`);
-  } else if(type==='beam') { G.special=1; useSpecial(); }
+  } else if(type==='heal') { G.ally.hp=Math.min(G.ally.maxHp,G.ally.hp+G.ally.maxHp*.25); SFX.charge(1); showCombo('💚 체력 회복!'); }
   else {
     const target=type==='thunder' ? G.units.filter(o=>o.side<0 && o.hp>0).sort((a,b)=>Math.hypot(a.x-G.ally.x,a.y-G.ally.y)-Math.hypot(b.x-G.ally.x,b.y-G.ally.y))[0] || G.enemy : G.ally;
     castSpell(type,1,target.x,target.y);
@@ -1247,7 +1250,7 @@ function claimReward(kind,type) {
 $('rewardBack').addEventListener('click',()=>showRewards());
 $('quizBtn').addEventListener('click',openMission);
 
-/* ---------------- 볼트렉스 직접 조종 ---------------- */
+/* ---------------- 고질라 직접 조종 ---------------- */
 const input = { x: 0, y: 0, keys: new Set(), pad: null };
 function heroMove(dt) {
   const A = G.ally;
@@ -1296,7 +1299,7 @@ function heroBite() { // 플라즈마 샷: 입에서 바라보는 방향으로 �
 }
 function useSpecial() {
   if (!G || !G.running || G.mission || G.reward || G.special < 1 || G.beam || G.ally.hp <= 0) return;
-  initAudio(); G.special = 0; G.beam = { t: 0, hit: new Set(), dir: [Math.cos(G.ally.ang), Math.sin(G.ally.ang)] }; SFX.beam(); banner('⚡ 플라즈마 브레스!!');
+  initAudio(); G.special = 0; G.beam = { t: 0, hit: new Set(), dir: [Math.cos(G.ally.ang), Math.sin(G.ally.ang)] }; SFX.beam(); banner('🔥 파이어 브레스!!');
 }
 
 /* ---------------- 업데이트 ---------------- */
@@ -1317,6 +1320,7 @@ function update(dt) {
     G.left -= dt;
     const x2 = G.left <= 60;
     G.eEnergy = Math.min(10, G.eEnergy + dt * (1 / 1.5) * (x2 ? 2 : 1) * battleDifficulty());
+    G.special=Math.min(1,G.special+dt/HERO.breathCooldown);
     G.buff = Math.max(0, G.buff - dt);
     if (G.fever > 0) { G.fever -= dt; if (G.fever <= 0) $('game').classList.remove('fever'); else $('game').classList.add('fever'); }
     if (!G.mission) { G.nextMission -= dt; if (G.nextMission <= 0) { openMission(); if (G.mission) return; } }
@@ -1372,7 +1376,7 @@ function update(dt) {
     a.x = clamp(a.x, 50 + a.d.r, W - 50 - a.d.r); a.y = clamp(a.y, 30, H - 20);
   }
   G.units = G.units.filter(u => u.hp > 0);
-  // 적 대장 포격 (볼트렉스도 사정거리에 들어오면 표적)
+  // 적 대장 포격 (고질라도 사정거리에 들어오면 표적)
   for (const L of [G.ally, G.enemy]) {
     L.impact=Math.max(0,(L.impact||0)-dt);
     L.t += dt; L.flash -= dt; L.atk = Math.max(0, L.atk - dt * 3);
@@ -1388,7 +1392,7 @@ function update(dt) {
   const A = G.ally;
   A.open = Math.max(0, A.open - dt * 3); A.mglow = Math.max(0, A.mglow - dt * 2);
   if (A.atk > 0) A.open = Math.max(A.open, A.atk);
-  // 필살기: 바라보는 방향으로 플라즈마 브레스
+  // 필살기: 바라보는 방향으로 파이어 브레스
   if (G.beam) {
     const b = G.beam; b.t += dt;
     const [mx, my] = mouthOf(A);
@@ -1498,7 +1502,7 @@ function drawLeader(L, fn) {
     ctx.shadowBlur=0;
   }
   ctx.translate(L.x,L.y);hitPose(L);ctx.translate(-L.x,-L.y);
-  if (L.hero) { ctx.translate(L.x, L.y - 10); ctx.rotate(L.ang); ctx.scale(L.sc, L.sc); }
+  if (L.hero) { ctx.translate(L.x, L.y - 10); ctx.scale(L.sc*(Math.cos(L.ang)>=0?1:-1), L.sc); }
   else { ctx.translate(L.x, L.y + 34); ctx.scale(L.sc * L.face, L.sc); }
   if (L.hp <= 0) { ctx.globalAlpha = 0.35; ctx.rotate(0.2); }
   FLASH = L.flash > .105; litSprite(fn,ctx,L.t,L);
@@ -1515,6 +1519,7 @@ function render() {
   ctx.save();
   if (G.shake > 0) ctx.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake);
   ctx.drawImage(bg, -6, -6, W + 12, H + 12);
+  renderStageAmbience();
   const t = G.t;
   ctx.strokeStyle = 'rgba(160,210,255,.22)'; ctx.lineWidth = 1.5;
   for (let i = 0; i < 4; i++) {
@@ -1539,7 +1544,7 @@ function render() {
     ctx.fillStyle="rgba(255,193,86,"+(1-p)+")";ell(ctx,f.x+Math.sin(p*10+f.p)*12,f.y-p*45,1.2,1.8);
   }}
   const list = [...G.units.filter(u => !u.d.fly), { leader: G.enemy, y: G.enemy.y + 30 }, { leader: G.ally, y: G.ally.y + 30 }].sort((a, b) => a.y - b.y);
-  for (const o of list) { if (o.leader) drawLeader(o.leader, o.leader.side > 0 ? drawVoltrexTop : drawKraken); else drawUnit(o); }
+  for (const o of list) { if (o.leader) drawLeader(o.leader, o.leader.side > 0 ? drawGodzilla : drawKaijuBoss); else drawUnit(o); }
   G.units.filter(u => u.d.fly).sort((a, b) => a.y - b.y).forEach(drawUnit);
   for (const f of G.fx) {
     if (f.k === 'thunder') {
@@ -1642,7 +1647,7 @@ function render() {
     else if (p.k === 'plus') { ctx.globalAlpha = a; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#4ade80'; ctx.fillText('+', p.x, p.y); ctx.globalAlpha = 1; }
   }
   ctx.restore();
-  leaderBar(G.enemy, '메카 크라켄', W / 2, 8, '#f43f5e');
+  leaderBar(G.enemy, KAIJU[G.enemy.kaiju].name, W / 2, 8, '#f43f5e');
   leaderBar(G.ally, `${evolutionName()} Lv.${progress.level}`, W / 2, H - 30, '#22d3ee');
   const s = Math.max(0, Math.ceil(G.left));
   ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(ctx, 8, 8, 92, 36, 10);
@@ -1666,9 +1671,7 @@ function leaderBar(L, name, cx, y, col) {
 function miniDraw(c, type, w, h) {
   const d = DEFS[type]; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   if (d.spell) { c.translate(w / 2, h / 2 + 8); c.scale(w / 110, w / 110); d.icon(c); return; }
-  const big = { magma: 0.55, rockarma: 0.9, crystal: 0.85, frostwing: 1.3, lumina: 1.4, jetshark: 1.2, sparkmite: 1.3, drone: 1.4, minibot: 1.3, crab: 1, bulwark: 0.85, laser: 0.9, firebat: 1.7, spring: 1.1, ironturtle: 0.85, spider: 1.0 }[type] || 1;
-  c.translate(w / 2, d.fly ? h * 0.58 : h * 0.92); c.scale(big * w / 140, big * w / 140);
-  litSprite(d.draw,c,0.3,{walk:false,atk:0});
+  atlasTile(c,KAIJU[d.kaiju].tile,0,0,w,h);
 }
 let cardEls = [];
 function buildHand() {
@@ -1730,7 +1733,7 @@ pad.addEventListener('pointermove', e => { if (input.pad === e.pointerId) padMov
 const padEnd = e => { if (input.pad === e.pointerId) { input.pad = null; input.x = input.y = 0; knob.style.transform = ''; } };
 pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd); pad.addEventListener('lostpointercapture', padEnd);
 $('atkBtn').addEventListener('pointerdown', e => { e.preventDefault(); heroBite(); });
-$('spBtn').addEventListener('pointerdown', e => { e.preventDefault(); openMission(); });
+$('spBtn').addEventListener('pointerdown', e => { e.preventDefault(); useSpecial(); });
 mBtns.forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); answer(i); }));
 $('mute').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); setMute(!muted); });
 window.addEventListener('keydown', e => {
@@ -1742,7 +1745,7 @@ window.addEventListener('keydown', e => {
   if (['1', '2', '3', '4'].includes(k)) { initAudio(); openMission(); }
   else if ('qer'.includes(k) && k.length === 1) answer('qwer'.indexOf(k));
   else if (k === 'z' || k === ' ' || k === 'spacebar') { heroBite(); e.preventDefault(); }
-  else if (k === 'x' || k === 'shift') { openMission(); e.preventDefault(); }
+  else if (k === 'x' || k === 'shift') { useSpecial(); e.preventDefault(); }
   else if (k === 'm') { initAudio(); setMute(!muted); }
   else if (k === 'enter' && !$('startScr').classList.contains('hidden')) start();
 });
@@ -1750,10 +1753,15 @@ window.addEventListener('keyup', e => input.keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => input.keys.clear());
 let uiCache = {};
 function syncUI() {
-  const status=`라운드 ${progress.round} · 문제 단계 ${questionTier()} · ⭐ Lv.${progress.level} ${evolutionName()}
+  const status=`STAGE ${progress.round} ${currentStage().name} · 문제 단계 ${questionTier()} · ⭐ Lv.${progress.level} ${evolutionName()}
 경험치 ${progress.xp}/${xpNeeded()} · ⚔️ 공격 +${progress.attack} · 🛡️ 방어 +${progress.defense}`;
   if(uiCache.status!==status){$('growth').textContent=status; uiCache.status=status;}
   $('quizBtn').disabled=!G.running || !!G.mission || !!G.reward || !!G.beam;
+  const ready=G.special>=1;
+  $('spBtn').classList.toggle('ready',ready);
+  $('spBtn').disabled=!G.running || !!G.mission || !!G.reward || !!G.beam || !ready;
+  $('spBtn').querySelector('.spf').style.height=`${G.special*100}%`;
+  $('breathTime').textContent=ready?'준비 완료':`${Math.ceil((1-G.special)*HERO.breathCooldown)}초`;
   const bc = Math.floor(G.ally.bite / HERO.biteCd * 20);
   if (uiCache.bc !== bc) { uiCache.bc = bc; $('atkBtn').querySelector('.cdv').style.transform = `scaleY(${G.ally.bite / HERO.biteCd})`; }
 
@@ -1768,26 +1776,33 @@ function resize() {
   ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
 }
 window.addEventListener('resize', resize);
+// Growth text and the loaded card art can change the flex panel height.
+new ResizeObserver(resize).observe($('stage'));
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 /* ---------------- 시작 / 종료 ---------------- */
 function start() {
+  if(!kaijuArtReady)return;
   initAudio();
   if (G && G.over && G.result==='win') {progress.round++; saveProgress();}
   $('startScr').classList.add('hidden'); $('endScr').classList.add('hidden');
   newGame(); G.running = true;
-  SFX.roar(); G.shake = 8; banner('⚔️ 작전 개시!');
+  SFX.roar(); G.shake = 8; banner(`STAGE ${progress.round} · ${currentStage().name}`);
 }
 function endGame() {
   G.over = true;
   const r = G.result; r === 'win' ? SFX.win() : SFX.lose();
   $('endTitle').textContent = r === 'win' ? '🏆 승리!' : r === 'lose' ? '💥 패배…' : '🤝 무승부';
-  const msg = r === 'win' ? (G.enemy.hp <= 0 ? '메카 크라켄을 쓰러뜨렸어요! 도시를 지켜냈다!' : '시간 종료! 대장 체력이 더 많이 남아서 승리!') : r === 'lose' ? (G.ally.hp <= 0 ? '볼트렉스가 쓰러졌다… 너무 깊이 들어가지 말고 다시 도전!' : '아깝다! 덱을 바꿔서 다시 도전!') : '막상막하! 한 판 더?';
-  $('againBtn').textContent = G.result==='win' ? `라운드 ${progress.round+1} 도전!` : '같은 라운드 다시 도전';
+  const msg = r === 'win' ? (G.enemy.hp <= 0 ? `${KAIJU[G.enemy.kaiju].name}을 물리쳤어요! ${currentStage().name} 클리어!` : '시간 종료! 대장 체력이 더 많이 남아서 승리!') : r === 'lose' ? (G.ally.hp <= 0 ? '고질라가 쓰러졌다… 너무 깊이 들어가지 말고 다시 도전!' : '아깝다! 덱을 바꿔서 다시 도전!') : '막상막하! 한 판 더?';
+  $('againBtn').textContent = G.result==='win' ? `${STAGES[progress.round%STAGES.length].name} · STAGE ${progress.round+1}` : '같은 스테이지 다시 도전';
   $('endStats').innerHTML = `${msg}<br>라운드 ${progress.round} · Lv.${progress.level} ${evolutionName()}<br>작전 미션 <b>${G.mOk}/${G.mTot}</b> 성공 · 괴수 출격 <b>${G.deployed}</b>회 · 적 격파 <b>${G.kills}</b> · 플라즈마 샷 명중 <b>${G.biteHits}</b>`;
   $('endScr').classList.remove('hidden');
 }
 $('resetProgress').addEventListener('click',()=>{progress=freshProgress();saveProgress();newGame();showCombo('🌱 처음부터 새롭게!');});
+$('startBtn').disabled=true;
+$('deckBtn').disabled=true;
+$('startBtn').textContent='괴수 그림 불러오는 중…';
+kaijuReady.then(()=>{ $('deckBtn').disabled=false; $('startBtn').disabled=false; $('startBtn').textContent='작전 개시!'; buildHand(); }).catch(e=>{$('startBtn').textContent=e.message;});
 $('startBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', start);
 document.querySelectorAll('#diff button').forEach(b => b.addEventListener('click', () => {
@@ -1800,7 +1815,7 @@ function loop(ts) {
   update(dt); render(); syncUI();
   requestAnimationFrame(loop);
 }
-buildBG(); newGame(); resize();
+newGame(); resize();
 requestAnimationFrame(loop);
 </script>
 </body>

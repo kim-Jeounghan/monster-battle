@@ -11,10 +11,10 @@ const assert=require('node:assert/strict');
     const target=spawnUnit('drone',-1,300,620)[0];target.born=0;
     heroBite(); render();
     const left=G.left;update(.01);
-    return {hp:target.hp,max:target.maxHp,impact:target.impact,flash:target.flash,stop:G.hitStop,frozen:G.left===left,star:G.parts.some(p=>p.k==='impact'),cachedColors:materialColors.size,sculpt:SCULPT};
+    return {hp:target.hp,max:target.maxHp,impact:target.impact,flash:target.flash,stop:G.hitStop,frozen:G.left===left,star:G.parts.some(p=>p.k==='impact'),artReady:kaijuArtReady,sculpt:SCULPT};
    });
    assert.ok(hit.hp<hit.max && hit.hp>0 && hit.impact>0 && hit.flash>0 && hit.stop>0 && hit.frozen && hit.star);
-   assert.ok(hit.cachedColors>10 && !hit.sculpt);
+   assert.ok(hit.artReady && !hit.sculpt);
    const death=await page.evaluate(()=>{
     const target=G.units.find(u=>u.side<0),xp=progress.xp,kills=G.kills;
     damage(target,99999);const once=G.kills;damage(target,99999);render();
