@@ -100,6 +100,13 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 #hand{grid-template-columns:repeat(4,minmax(0,1fr))}.card canvas{max-width:55px}.card .cost{display:none}
 #rewardBack{touch-action:manipulation}
 @media(max-height:540px){#rewardScr{justify-content:flex-start;padding:12px}#rewardChoices{max-height:65vh}.rewardChoice{min-height:65px}}
+#rosterPreview .card{cursor:default}#rosterPreview p{font-size:12px;color:#93c5fd;text-align:center;margin-bottom:5px}
+#lessonScr{z-index:18;gap:10px;overflow-y:auto;touch-action:pan-y}
+#lessonScr h1{font-size:clamp(28px,7vw,46px)}
+#timesFacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,560px)}
+.timesFact{padding:12px 5px;border:1px solid #38bdf8;border-radius:12px;background:#0c2c4a;font-size:clamp(18px,4.8vw,25px);font-weight:800;white-space:nowrap}.timesFact b{color:#fde047}
+#lessonCountdown{color:#a5f3fc;font-size:14px}
+@media(max-height:500px){#lessonScr{justify-content:flex-start;padding:10px}.timesFact{padding:6px;font-size:18px}#lessonScr .big{padding:7px 18px;font-size:20px}}
 </style>
 </head>
 <body>
@@ -127,7 +134,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
     <button id="mute" aria-label="소리 켜기/끄기">🔊</button>
   </div>
   <div id="panel">
-    <div id="growth"></div><button id="quizBtn">🧮 문제 풀고 보상 받기</button><div id="hand"></div>
+    <div id="growth"></div><button id="quizBtn">🧮 문제 풀고 보상 받기</button><div id="rosterPreview" class="hidden"><p>이번 스테이지 동료 · 잠시 후 사라져요</p><div id="hand"></div></div>
   </div>
 </div>
 
@@ -155,6 +162,10 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
   <h1 id="rewardTitle">🎁 정답 보상</h1><p id="rewardInfo">한 가지를 골라요. 고르는 동안 전투는 멈춰요.</p>
   <div id="rewardChoices"></div><button id="rewardBack" class="sm hidden">이전 보상으로</button>
 </div>
+<div id="lessonScr" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lessonTitle">
+  <h1 id="lessonTitle">구구단 잠깐 복습!</h1><p id="lessonDestination"></p><div id="timesFacts"></div>
+  <p id="lessonCountdown"></p><button id="lessonContinue" class="big">다 읽었어요 · 다음 스테이지</button>
+</div>
 <script src="kaiju.js"></script>
 <script>
 'use strict';
@@ -171,7 +182,7 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* ---------------- 오디오 (Web Audio 신디사이저) ---------------- */
-let AC = null, master = null, noiseBuf = null, muted = false, lastHit = 0;
+let AC = null, master = null, noiseBuf = null, muted = false, lastHit = -1, lastHurt = -1;
 let audioOutput = null;
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); return; }
@@ -188,7 +199,7 @@ function initAudio() {
     room.buffer=impulse;wet.gain.value=.14;master.connect(room);room.connect(wet);wet.connect(limiter);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    musicBus=AC.createGain();musicBus.gain.value=.16;musicBus.connect(master);musicNext=AC.currentTime+.08;
+    musicBus=AC.createGain();musicBus.gain.value=.11;musicBus.connect(master);musicNext=AC.currentTime+.08;
     musicTimer=setInterval(scheduleMusic,100);scheduleMusic();
   } catch(e){if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(AC)AC.close().catch(()=>{});AC=null;}
 }
@@ -259,10 +270,19 @@ const SFX = {
     osc('sine', 90, 28, 1.3, 0.8, 0.72);
     osc('sawtooth', 70, 35, 1.0, 0.25, 0.72);
   osc("triangle",66,33,1.7,.18,.72);noise(.3,.14,"bandpass",1800,650,.72); },
-  hit() {
-    if (!AC) return; const n = AC.currentTime; if (n - lastHit < 0.07) return; lastHit = n;
-    noise(0.1, 0.35, 'lowpass', 1800, 300); osc('sine', 140, 55, 0.14, 0.45);
-  osc("triangle",320,100,.08,.13);noise(.045,.1,"highpass",6200,2500); },
+  hit(kind='hit',strength=1) {
+    if(!AC)return;
+    const n=AC.currentTime,hurt=kind==='hurt',previous=hurt?lastHurt:lastHit;
+    if(n-previous<.065)return;
+    if(hurt)lastHurt=n;else lastHit=n;
+    const power=clamp(strength,.65,1.5);
+    // A sharp contact crack, metal body, low thump and a short debris tail.
+    noise(.045,.26*power,'highpass',6500,1900);
+    noise(.14,.42*power,'bandpass',hurt?1000:2500,240);
+    osc('sine',hurt?100:175,hurt?34:52,.22,.5*power);
+    osc('triangle',hurt?230:520,85,.11,.17*power,.008);
+    noise(.19,.12,'lowpass',1600,180,.025);
+  },
   boom() { noise(0.6, 0.55, 'lowpass', 2500, 80); osc('sine', 85, 30, 0.6, 0.6); noise(1.1,.18,"bandpass",280,60,.06);osc("triangle",125,42,.3,.16); },
   zap() { if (!AC) return; const n = AC.currentTime; if (n - lastHit < 0.05) return; osc('square', 900, 300, 0.09, 0.07); osc("sine",1800,550,.14,.09,.015);noise(.06,.08,"bandpass",4200,900); },
   buzz() { osc('square', 150, 140, 0.13, 0.2); osc('square', 150, 140, 0.13, 0.2, 0.17); osc("triangle",75,70,.32,.12); },
@@ -546,7 +566,7 @@ Object.assign(SFX, {
   thunder() { osc('sawtooth', 2000, 200, 0.25, 0.12, 0.2); noise(0.9, 0.7, 'lowpass', 5000, 100, 0.22); osc('sine', 70, 30, 0.8, 0.6, 0.22); noise(1.5,.22,"bandpass",350,45,.25);osc("triangle",120,35,.4,.2,.22); },
   whistle() { osc('sine', 1800, 500, 0.85, 0.12); noise(0.5, 0.15, 'bandpass', 3000, 800); osc("triangle",900,250,.85,.07);noise(.6,.1,"highpass",6000,1800,.2); },
   chime() { [880, 1175].forEach((f, i) => osc('triangle', f, f, 0.18, 0.18, i * 0.1)); [1760,2350].forEach((f,i)=>osc("sine",f,f,.65,.07,i*.1)); },
-  shot() { osc('sawtooth', 900, 2400, 0.12, 0.14); osc('sine', 1800, 400, 0.22, 0.12, 0.04); noise(0.18, 0.12, 'highpass', 2500, 6000); osc("triangle",220,60,.18,.19);osc("sine",3200,1200,.16,.06,.02); },
+  shot() { osc('sine',115,38,.22,.3);noise(.055,.18,'highpass',5500,2000);osc('sawtooth', 900, 2400, 0.12, 0.14); osc('sine', 1800, 400, 0.22, 0.12, 0.04); noise(0.18, 0.12, 'highpass', 2500, 6000); osc("triangle",220,60,.18,.19);osc("sine",3200,1200,.16,.06,.02); },
   success() { [784, 988, 1319].forEach((f, i) => osc('square', f, f, 0.12, 0.09, i * 0.07)); [392,494,659].forEach((f,i)=>osc("sine",f,f,.42,.11,i*.07)); }
 });
 /* ---------------- 수학 작전 문제 ---------------- */
@@ -982,7 +1002,7 @@ let G = null, lastT = 0;
 function newGame() {
   const edeck = shuffle(ENEMY_DECK.slice());
   G = {
-    running: false, over: false, t: 0, left: 180, eEnergy: 3, reward: null, hitStop:0, impactCooldown:0, units: [], projs: [], parts: [], fx: [], shake: 0,
+    running: false, over: false, t: 0, left: 180, eEnergy: 3, reward: null, lesson:null, rosterDismissed:false, hurtFlash:0, hitStop:0, impactCooldown:0, units: [], projs: [], parts: [], fx: [], shake: 0,
     eHand: edeck.slice(0, 4), eQueue: edeck.slice(4),
     special: 1, beam: null, mission: null, nextMission: 5, streak: 0, fever: 0, mOk: 0, mTot: 0, aiT: 2.5, deployed: 0, kills: 0, buff: 0, biteHits: 0,
     ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.48, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
@@ -992,7 +1012,7 @@ function newGame() {
   G.enemy.hp = G.enemy.maxHp = Math.round(LEADER.hp*(1+(progress.round-1)*.15));
   G.enemy.kaiju=currentStage().boss;
   buildBG(); applyEvolution();
-  $('rewardScr').classList.add('hidden');
+  $('rewardScr').classList.add('hidden'); $('lessonScr').classList.add('hidden');
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
   buildHand();
 }
@@ -1036,15 +1056,18 @@ function damage(o, amt, col = '#ffd166', pure = false) {
   else amt /= 1 + progress.defense*.08 + (progress.level-1)*.03;
   if (o.leader && !pure) amt *= 0.5;
   if (o.leader && G.fever && o.side < 0) amt *= 1.15;
-  if (o.sh > 0) { const a = Math.min(o.sh, amt); o.sh -= a; amt -= a; const [cx, cy] = center(o); G.parts.push({ k: 'ring', x: cx, y: cy, life: .25, max: .25, r: radiusOf(o) + 8, col: '125,211,252' }); if (amt <= 0) return; }
-  o.hp -= amt; o.flash = 0.16;
+  if (o.sh > 0) { const a = Math.min(o.sh, amt); o.sh -= a; amt -= a; const [cx, cy] = center(o); G.parts.push({ k: 'ring', x: cx, y: cy, life: .25, max: .25, r: radiusOf(o) + 8, col: '125,211,252' }); if (amt <= 0) { SFX.hit('shield',.65); return; } }
+  if(amt<=0)return;
+  o.hp -= amt; o.flash = 0.2;
   const source=o.side<0 ? G.ally : G.enemy, dx=o.x-source.x, dy=o.y-source.y, len=Math.hypot(dx,dy)||1;
-  o.impact=.24; o.recoilX=dx/len; o.recoilY=dy/len;
+  o.impact=.28; o.recoilX=dx/len; o.recoilY=dy/len;
   const [ix,iy]=center(o);
-  G.parts.push({k:'impact',x:ix,y:iy,life:.22,max:.22,r:o.leader?44:Math.max(22,o.d.r*1.5),angle:Math.atan2(dy,dx),col:o.side<0?'#9ff5ff':'#ffb59a'});
-  if(o.side<0 && G.impactCooldown<=0){G.hitStop=.035;G.impactCooldown=.12;G.shake=Math.max(G.shake,o.leader?7:4);SFX.hit();}
+  G.parts.push({k:'impact',x:ix,y:iy,life:.28,max:.28,r:o.leader?56:Math.max(30,o.d.r*1.9),angle:Math.atan2(dy,dx),col:o.side<0?'#9ff5ff':'#ffb59a'});
+  if(o.hero)G.hurtFlash=.3;
+  SFX.hit(o.side>0?'hurt':'hit',Math.sqrt(amt/120));
+  if(G.impactCooldown<=0){G.hitStop=o.hero?.065:.045;G.impactCooldown=.12;G.shake=Math.max(G.shake,o.hero?8:o.leader?7:5);}
   const [cx, cy] = center(o);
-  for (let i = 0; i < 5; i++) G.parts.push({ k: 'spark', x: cx, y: cy, vx: frand(-130, 130), vy: frand(-150, 60), life: .35, max: .35, r: 2.5, col, g: 1 });
+  for (let i = 0; i < 10; i++) G.parts.push({ k: 'spark', x: cx, y: cy, vx: frand(-190, 190), vy: frand(-210, 90), life: .4, max: .4, r: 3.2, col, g: 1 });
   G.parts.push({ k: 'text', x: cx + rnd(-8, 8), y: cy - 16, vy: -40, life: .7, max: .7, txt: Math.round(amt), col: o.side > 0 ? '#fca5a5' : '#fff3b0' });
   if (o.hp <= 0 && !o.leader) { boom(cx, cy, o.d.r > 18 ? 1 : 0.6); if (o.side < 0) { G.kills++; gainXP(10+o.d.cost*3); } }
 }
@@ -1101,7 +1124,6 @@ function unitAttack(u, tg) {
       G.parts.push({ k: 'ring', x: tx, y: ty + 10, life: .4, max: .4, r: d.aoe, col: '255,140,0' });
       for (let i = 0; i < 10; i++) G.parts.push({ k: 'spark', x: tx + rnd(-30, 30), y: ty, vx: frand(-60, 60), vy: frand(-260, -60), life: .6, max: .6, r: 4, col: '#ff7a00', g: 1 });
     } else damage(tg, dmg);
-    SFX.hit();
     if (d.shake) G.shake = Math.max(G.shake, d.shake);
   }
   if (d.heal) healAround(u, 130, d.heal);
@@ -1304,6 +1326,13 @@ function useSpecial() {
 
 /* ---------------- 업데이트 ---------------- */
 function update(dt) {
+  if(G.lesson){
+    G.lesson.remaining=Math.max(0,G.lesson.remaining-dt);
+    $('lessonCountdown').textContent=`${Math.ceil(G.lesson.remaining)}초 뒤 다음 스테이지로 출발해요`;
+    if(G.lesson.remaining<=0)finishLesson();
+    return;
+  }
+  G.hurtFlash=Math.max(0,G.hurtFlash-dt);
   G.impactCooldown=Math.max(0,G.impactCooldown-dt);
   if(G.hitStop>0 && !G.mission && !G.reward){G.hitStop=Math.max(0,G.hitStop-dt);return;}
   if (G.running && G.reward) { input.x=input.y=0; return; }
@@ -1431,8 +1460,7 @@ function update(dt) {
       if (p.aoe) { areaDamage(p.side, tx, ty, p.aoe, p.dmg, p.col); G.parts.push({ k: 'ring', x: tx, y: ty, life: .3, max: .3, r: p.aoe, col: '255,80,80' }); }
       else damage(p.to, p.dmg, p.col);
       if (p.slow) p.to.slowT = 2.5;
-      SFX.hit();
-    } else { p.x += dx / d * sp; p.y += dy / d * sp; }
+      } else { p.x += dx / d * sp; p.y += dy / d * sp; }
   }
   G.projs = G.projs.filter(p => !p.dead);
   for (const p of G.parts) {
@@ -1468,8 +1496,8 @@ function shadow(x,y,r) {
   const g=ctx.createRadialGradient(0,0,r*.08,0,0,r*1.4);g.addColorStop(0,'rgba(0,0,0,.72)');g.addColorStop(.5,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ell(ctx,0,0,r*1.4,r*1.4);ctx.restore();
 }
-function recoil(o){const t=(o.impact||0)/.24;return Math.sin(t*Math.PI)*t;}
-function hitPose(o){const k=recoil(o);ctx.translate((o.recoilX||0)*k*(o.leader?6:12),(o.recoilY||0)*k*6);ctx.rotate(Math.sin(k*3)*.09*(o.recoilX||1));ctx.scale(1+k*.12,1-k*.1);}
+function recoil(o){const t=(o.impact||0)/.28;return Math.sin(t*Math.PI)*t;}
+function hitPose(o){const k=recoil(o);ctx.translate((o.recoilX||0)*k*(o.leader?9:16),(o.recoilY||0)*k*9);ctx.rotate(Math.sin(k*3)*.09*(o.recoilX||1));ctx.scale(1+k*.12,1-k*.1);}
 function litSprite(draw,c,t,u){SCULPT=true;try{draw(c,t,u);}finally{SCULPT=false;FLASH=false;}}
 function drawUnit(u) {
   const d = u.d;
@@ -1618,6 +1646,7 @@ function render() {
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=a;
       ctx.strokeStyle=p.col;ctx.lineWidth=3*a;const r=p.r*(1.4-a);
       for(let i=0;i<8;i++){const angle=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(angle)*r*.4,Math.sin(angle)*r*.4);ctx.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);ctx.stroke();}
+      ctx.strokeStyle='#fff3ba';ctx.lineWidth=4*a;ctx.beginPath();ctx.arc(0,0,r*.75,-1.1,1.1);ctx.stroke();
       ctx.fillStyle='#fff';poly(ctx,[[-r*.55,-3],[-5,-5],[0,-r*.75],[5,-5],[r*.65,0],[5,5],[0,r*.75],[-5,5]]);ctx.restore();
     }
     else if(p.k==='fireball'){
@@ -1647,6 +1676,11 @@ function render() {
     else if (p.k === 'plus') { ctx.globalAlpha = a; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#4ade80'; ctx.fillText('+', p.x, p.y); ctx.globalAlpha = 1; }
   }
   ctx.restore();
+  if(G.hurtFlash>0){
+    const g=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.6);
+    g.addColorStop(0,'rgba(255,35,35,0)');g.addColorStop(.65,`rgba(255,45,20,${G.hurtFlash*.35})`);g.addColorStop(1,`rgba(255,35,20,${G.hurtFlash*1.6})`);
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
   leaderBar(G.enemy, KAIJU[G.enemy.kaiju].name, W / 2, 8, '#f43f5e');
   leaderBar(G.ally, `${evolutionName()} Lv.${progress.level}`, W / 2, H - 30, '#22d3ee');
   const s = Math.max(0, Math.ceil(G.left));
@@ -1676,13 +1710,14 @@ function miniDraw(c, type, w, h) {
 let cardEls = [];
 function buildHand() {
   $('hand').replaceChildren();
+  if(G.rosterDismissed)return;
   cardEls = deck.filter(t=>!DEFS[t].spell).map(type=>{
-    const el=document.createElement('button'); el.className='card';
+    const el=document.createElement('div'); el.className='card';
     el.innerHTML='<canvas width="140" height="100"></canvas><span class="nm"></span>';
     el.querySelector('.nm').textContent=DEFS[type].name;
     el.title='문제를 맞히고 부하 소환 보상을 선택하세요';
     miniDraw(el.querySelector('canvas').getContext('2d'),type,140,100);
-    el.addEventListener('click',openMission); $('hand').appendChild(el); return el;
+    $('hand').appendChild(el); return el;
   });
   uiCache={};
 }
@@ -1738,6 +1773,7 @@ mBtns.forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefaul
 $('mute').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); setMute(!muted); });
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if(G && G.lesson){if(!e.repeat && (k==='enter' || k===' ')){e.preventDefault();finishLesson();}return;}
   if (G && G.reward) return;
   if (G && G.mission) { if (!e.repeat && 'qwer'.includes(k) && k.length===1) { e.preventDefault(); answer('qwer'.indexOf(k)); } return; }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { input.keys.add(k); e.preventDefault(); return; }
@@ -1753,6 +1789,8 @@ window.addEventListener('keyup', e => input.keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => input.keys.clear());
 let uiCache = {};
 function syncUI() {
+  if(G.running && !G.rosterDismissed && G.t>=4){G.rosterDismissed=true;$('hand').replaceChildren();}
+  $('rosterPreview').classList.toggle('hidden',!G.running || G.rosterDismissed);
   const status=`STAGE ${progress.round} ${currentStage().name} · 문제 단계 ${questionTier()} · ⭐ Lv.${progress.level} ${evolutionName()}
 경험치 ${progress.xp}/${xpNeeded()} · ⚔️ 공격 +${progress.attack} · 🛡️ 방어 +${progress.defense}`;
   if(uiCache.status!==status){$('growth').textContent=status; uiCache.status=status;}
@@ -1782,6 +1820,26 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 /* ---------------- 시작 / 종료 ---------------- */
 function start() {
+  if(!kaijuArtReady || G.lesson)return;
+  if(G && G.over && G.result==='win'){showLesson();return;}
+  beginStage();
+}
+function showLesson(){
+  if(G.lesson || !G.over || G.result!=='win')return;
+  const table=(progress.round-1)%8+2;
+  G.lesson={table,remaining:8};input.keys.clear();input.x=input.y=0;
+  $('endScr').classList.add('hidden');$('lessonScr').classList.remove('hidden');
+  $('lessonTitle').textContent=`🧮 다음 스테이지 전, ${table}단!`;
+  $('lessonDestination').textContent=`다음 목적지: ${STAGES[progress.round%STAGES.length].name} · STAGE ${progress.round+1}`;
+  $('timesFacts').replaceChildren();
+  for(let n=1;n<=9;n++){const el=document.createElement('div');el.className='timesFact';el.innerHTML=`${table} × ${n} = <b>${table*n}</b>`;$('timesFacts').appendChild(el);}
+  $('lessonCountdown').textContent='8초 뒤 다음 스테이지로 출발해요';$('lessonContinue').focus();
+}
+function finishLesson(){
+  if(!G.lesson)return;
+  G.lesson=null;$('lessonScr').classList.add('hidden');beginStage();
+}
+function beginStage() {
   if(!kaijuArtReady)return;
   initAudio();
   if (G && G.over && G.result==='win') {progress.round++; saveProgress();}
@@ -1805,6 +1863,7 @@ $('startBtn').textContent='괴수 그림 불러오는 중…';
 kaijuReady.then(()=>{ $('deckBtn').disabled=false; $('startBtn').disabled=false; $('startBtn').textContent='작전 개시!'; buildHand(); }).catch(e=>{$('startBtn').textContent=e.message;});
 $('startBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', start);
+$('lessonContinue').addEventListener('click',finishLesson);
 document.querySelectorAll('#diff button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('#diff button').forEach(x => x.classList.remove('on')); b.classList.add('on'); DIFF = +b.dataset.d;
 }));

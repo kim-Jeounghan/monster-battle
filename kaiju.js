@@ -40,7 +40,10 @@ function installKaijuCharacters(){
   // Shimo is a ground ice titan; Ghidorah is a flying ranged three-headed dragon.
   Object.assign(DEFS.frostwing,{fly:0,tp:'지상·얼음 브레스',air:1,spd:55});
   Object.assign(DEFS.magma,{fly:1,tp:'공중·중력 광선',air:1,range:145,proj:'#facc15',spd:55});
-  DEFS.spring.tp='고정·식물 회복';DEFS.crystal.tp='고정·레이저 방어';DEFS.ironturtle.tp='지상·초중량';
+  DEFS.spring.tp='고정·식물 회복';
+  Object.assign(DEFS.crystal,{build:0,spd:48,tp:'지상·기동 레이저'});
+  delete DEFS.crystal.life;
+  DEFS.ironturtle.tp='지상·초중량';
 }
 const STAGES=[
  {key:'city',name:'도시',subtitle:'도쿄 야간 결전',boss:'mecha',floor:'#263044',water:'#14588f',accent:'#7dd3fc'},

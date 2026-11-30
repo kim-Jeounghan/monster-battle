@@ -23,8 +23,8 @@ const assert=require('node:assert/strict');
     assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);
     const [a,op,b]=q.text.split(' ');assert.equal(Number(q.answer),op==='+'?+a+(+b):+a-(+b));
    }
-   // Cards request a question; they cannot summon on their own.
-   await page.locator('#hand .card').first().click();
+   // The quiz button requests a question; the brief roster cannot summon.
+   await page.locator('#quizBtn').click();
    assert.equal(await page.evaluate(()=>G.deployed),0);
    assert.equal(await page.evaluate(()=>G.mission.max),50);
    const frozen=await page.evaluate(()=>({left:G.left,x:G.ally.x,hp:G.enemy.hp}));
@@ -71,13 +71,13 @@ const assert=require('node:assert/strict');
    assert.ok(leveling.level>=3 && leveling.level>leveling.old && leveling.evolution>=1 && leveling.scale>.48);
    assert.equal(leveling.kills,8); // repeat damage never grants duplicate XP.
    await page.evaluate(()=>{damage(G.enemy,999999,'#fff',true); for(let i=0;i<50;i++)update(.05);});
-   await page.locator('#againBtn').click();
+   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
    assert.equal(await page.evaluate(()=>progress.round),2);
    assert.ok(await page.evaluate(()=>G.enemy.maxHp>LEADER.hp));
    assert.equal(await page.evaluate(()=>progress.attack),1);
    // Loss retries the same round.
    await page.evaluate(()=>{damage(G.ally,999999,'#fff',true); for(let i=0;i<50;i++)update(.05);});
-   await page.locator('#againBtn').click();
+   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
    assert.equal(await page.evaluate(()=>progress.round),2);
    // A late beginner round gives harder questions and +2 rewards.
    await page.evaluate(()=>{progress.round=5;openMission();});

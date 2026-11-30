@@ -48,7 +48,7 @@ const assert=require('node:assert/strict');
     }
     if(round<5){
      await page.evaluate(()=>{damage(G.enemy,999999,'#fff',true);for(let i=0;i<55;i++)update(.05);});
-     await page.locator('#againBtn').click();
+     await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();
     }
    }
    assert.deepEqual(stages.map(s=>s.key),['city','forest','valley','ocean','city']);
@@ -58,7 +58,7 @@ const assert=require('node:assert/strict');
    await page.reload();await page.locator('#startBtn').click();
    assert.equal(await page.evaluate(()=>progress.round),5);
    await page.evaluate(()=>{G.nextMission=999;G.aiT=999;damage(G.ally,999999,'#fff',true);for(let i=0;i<55;i++)update(.05);});
-   await page.locator('#againBtn').click();assert.equal(await page.evaluate(()=>progress.round),5);
+   await page.locator('#againBtn').click();if(await page.locator('#lessonScr').isVisible())await page.locator('#lessonContinue').click();assert.equal(await page.evaluate(()=>progress.round),5);
    const fits=await page.evaluate(()=>{const c=cv.getBoundingClientRect(),s=$('stage').getBoundingClientRect();return c.top>=s.top-1 && c.bottom<=s.bottom+1 && c.left>=s.left-1 && c.right<=s.right+1;});
    assert.ok(fits,'canvas and health bars fit the resized stage');
    assert.deepEqual(errors,[]);
