@@ -119,6 +119,10 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 #stageRule{font-size:12px;color:#fde68a;text-align:center;line-height:1.4}.growthRow{display:flex;align-items:center;gap:5px}.growthRow #growth{flex:1}.growthRow .sm{font-size:12px;padding:6px}
 @media(max-height:500px){#storyScr{justify-content:flex-start;padding:9px}.storyBody{max-height:52vh}#storyScr .big{font-size:20px;padding:7px 18px}#lessonScr{gap:6px}.timesFact{padding:4px}#timesFacts{gap:5px}}
 .storyBody,.storyBody *,#lessonScr,#lessonScr *,#rewardChoices,#rewardChoices *{touch-action:pan-y}
+#savedGrowthSummary{font-size:14px!important;color:#a5f3fc!important}#resetNotice{font-size:14px!important;font-weight:800;color:#86efac!important;min-height:20px}
+#resetProgress{border-color:#fda4af;color:#ffe4e6;min-height:42px}#growthControls{display:flex;flex-direction:column;align-items:center;gap:7px}
+#startScr,#startScr *,#storyScr,#storyScr *{touch-action:pan-y}#startScr{overflow-y:auto}#storyScr{justify-content:flex-start}
+@media(max-height:650px){#startScr{justify-content:flex-start;padding:14px;gap:9px}#startScr h1{font-size:36px}#startScr p{font-size:13px;line-height:1.4}#startScr .big{padding:8px 18px;font-size:22px}}
 </style>
 </head>
 <body>
@@ -156,7 +160,8 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
   🧮 <b>수학 문제 정답 → 보상 한 가지 선택!</b><br>⚔️ 공격력 · 🛡️ 방어력 · ⚡ 특수기술 · 🦖 부하 소환<br>
   🔥 파이어 브레스는 문제 없이 60초마다 충전!<br>🌱 초급은 한 자리 덧셈·뺄셈부터! 승리하면 도시·숲·계곡·바다 다음 스테이지로!<br>💗 어려운 문제를 맞히면 더 강한 괴수! 최상급은 이볼브드 고질라 소환.<br>⭐ 적을 물리쳐 레벨을 올리고 고질라를 진화시켜요.</p>
   <div id="diff"><button data-d="0.95" class="on">🙂 초급</button><button data-d="1.3">😎 보통</button><button data-d="1.5">🔥 어려움</button></div>
-  <div class="row"><button class="sm" id="deckBtn">🃏 덱 편성</button><button class="big" id="startBtn">작전 개시!</button><button class="sm" id="resetProgress">성장 초기화</button></div>
+  <div class="row"><button class="sm" id="deckBtn">🃏 덱 편성</button><button class="big" id="startBtn">작전 개시!</button></div>
+  <div id="growthControls"><p id="savedGrowthSummary"></p><button class="sm" id="resetProgress">🔄 성장 초기화</button><p id="resetNotice" role="status" aria-live="polite"></p></div>
   <div class="pc">PC: 방향키/WASD = 이동 · Z = 일반 공격 · X/Shift = 파이어 브레스 (스페이스 = 광선) · 숫자 1~4 = 문제 풀기 · Q W E R = 미션 정답 · M = 소리</div>
 </div>
 <div id="deckScr" class="overlay hidden">
@@ -167,7 +172,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 <div id="endScr" class="overlay hidden">
   <h1 id="endTitle">승리!</h1>
   <p id="endStats"></p>
-  <button class="big" id="againBtn">다시 하기</button>
+  <button class="big" id="againBtn">다시 하기</button><button id="resetFromEnd" class="sm">성장 초기화 · 처음으로</button>
 </div>
 
 <div id="rewardScr" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
@@ -185,10 +190,10 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
  <section class="storySection"><h2>왜 쳐들어왔을까?</h2><p id="storyWhy"></p></section>
  <section class="storySection"><h2>이번 작전의 목표</h2><p id="storyGoal"></p></section>
  <section class="storySection"><h2>어떻게 공략할까?</h2><p id="storyStrategy"></p><p id="storyBasic"></p></section></div>
- <p id="storyVoiceStatus"></p><div class="row"><button id="storyReplay" class="sm">🔊 내레이션 다시 듣기</button><button id="storyStart" class="big">작전 시작!</button></div>
+ <p id="storyVoiceStatus"></p><div class="row"><button id="storyReplay" class="sm">🔊 내레이션 다시 듣기</button><button id="storyStart" class="big">작전 시작!</button><button id="resetFromStory" class="sm">성장 초기화 · 처음으로</button></div>
 </div>
 <script src="kaiju.js?v=ae83f8f342d7"></script>
-<script src="campaign.js?v=175fdc5871e7"></script>
+<script src="campaign.js?v=57f487c1bec2"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -314,7 +319,7 @@ const SFX = {
   lose() { [392, 330, 262, 196].forEach((f, i) => osc('sawtooth', f, f * 0.97, 0.35, 0.15, i * 0.22)); [130.8,155.6,196].forEach(f=>osc("triangle",f,f*.94,1.1,.09,.45)); }
 };
 function setMute(m) {
-  muted = m; $('mute').textContent = m ? '🔇' : '🔊';
+  muted = m; if(narrator.player)narrator.player.volume=muted?0:1; $('mute').textContent = m ? '🔇' : '🔊';
   if (master) master.gain.setTargetAtTime(m ? 0 : 0.55, AC.currentTime, 0.02);
   if (audioOutput) audioOutput.gain.setTargetAtTime(m ? 0 : 1, AC.currentTime, 0.01);
 }
@@ -930,7 +935,9 @@ try {
   const saved = JSON.parse(localStorage.getItem('mb_growth') || 'null');
   if (saved && Object.keys(progress).every(k => Number.isSafeInteger(saved[k]) && saved[k] >= (k === 'round' || k === 'level' ? 1 : 0) && saved[k] <= 1000000)) progress = {...progress,...saved};
 } catch(e) {}
-function saveProgress() { try { localStorage.setItem('mb_growth',JSON.stringify(progress)); } catch(e) {} }
+function saveProgress() { try { const data=JSON.stringify(progress);localStorage.setItem('mb_growth',data);return localStorage.getItem('mb_growth')===data; } catch(e) {return false;} }
+const heroMaxHp = (level=progress.level) => Math.round((LEADER.hp+(level-1)*250)*.7);
+function refreshSavedGrowth(){ $('savedGrowthSummary').textContent=`저장된 성장: STAGE ${progress.round} · Lv.${progress.level} · ${evolutionName()} · 공격 +${progress.attack} / 방어 +${progress.defense}`; }
 const xpNeeded = () => 40 + (progress.level-1)*20;
 const evolution = () => progress.level >= 8 ? 3 : progress.level >= 5 ? 2 : progress.level >= 3 ? 1 : 0;
 const evolutionName = () => ['고질라','신 고질라','이볼브드 고질라','버닝 고질라'][evolution()];
@@ -942,7 +949,7 @@ function gainXP(amount) {
   let levels = 0;
   while (progress.xp >= xpNeeded()) { progress.xp -= xpNeeded(); progress.level++; levels++; }
   if (levels) {
-    G.ally.maxHp += 250*levels; G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+500*levels);
+    G.ally.maxHp = heroMaxHp(); G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+350*levels);
     applyEvolution(); banner(evolution() > oldEvolution ? `✨ ${evolutionName()} 진화!` : `⭐ 레벨 ${progress.level}!`);
   }
   saveProgress();
@@ -1045,14 +1052,14 @@ function newGame() {
     ally:  { side: 1,  x: W / 2, y: 880, hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, open: 0, mglow: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.48, face: 1, hero: 1, walk: false, dir: [0, -1], ang: -Math.PI / 2, bite: 0 },
     enemy: { side: -1, x: W / 2, y: 96,  hp: LEADER.hp, maxHp: LEADER.hp, cd: 1, flash: 0, atk: 0, t: 0, r: LEADER.r, leader: 1, sc: 0.7, face: -1 }
   };
-  G.ally.hp = G.ally.maxHp = LEADER.hp + (progress.level-1)*250;
+  G.ally.hp = G.ally.maxHp = heroMaxHp();
   G.enemy.hp = G.enemy.maxHp = Math.round(LEADER.hp*(1+(progress.round-1)*.15));
   G.enemy.kaiju=currentStage().boss;
   setupCampaignStage();
   buildBG(); applyEvolution();
   $('rewardScr').classList.add('hidden'); $('lessonScr').classList.add('hidden'); $('storyScr').classList.add('hidden');
   $('game').classList.remove('fever'); $('mission').classList.remove('on');
-  buildHand();
+  buildHand();refreshSavedGrowth();
 }
 const foeLeader = side => side > 0 ? G.enemy : G.ally;
 const center = o => o.leader ? [o.x, o.y - 18] : (o.d.fly ? [o.x, o.y - 34] : [o.x, o.y - (o.d.build ? 44 : o.d.r)]);
@@ -1092,6 +1099,7 @@ function damage(o, amt, col = '#ffd166', pure = false, pierce=0) {
   if (o.hp <= 0) return;
   if (o.side < 0) amt *= 1 + progress.attack*.08 + (progress.level-1)*.06 + evolution()*.12;
   else amt /= 1 + progress.defense*.08 + (progress.level-1)*.03;
+  if(o.hero)amt*=1.2;
   if (o.leader && !pure) {amt *= 0.5;amt*=1-stageDamageMultiplier(o)*(1-pierce);}
   if (o.leader && G.fever && o.side < 0) amt *= 1.15;
   if (o.sh > 0) { const a = Math.min(o.sh, amt*(1-pierce)); o.sh -= a; amt -= a; const [cx, cy] = center(o); G.parts.push({ k: 'ring', x: cx, y: cy, life: .25, max: .25, r: radiusOf(o) + 8, col: '125,211,252' }); if (amt <= 0) { SFX.hit('shield',.65); return; } }
@@ -1911,7 +1919,16 @@ function endGame() {
   $('endStats').innerHTML = `${msg}<br>라운드 ${progress.round} · Lv.${progress.level} ${evolutionName()}<br>작전 미션 <b>${G.mOk}/${G.mTot}</b> 성공 · 괴수 출격 <b>${G.deployed}</b>회 · 적 격파 <b>${G.kills}</b> · 플라즈마 샷 명중 <b>${G.biteHits}</b>`;
   $('endScr').classList.remove('hidden');
 }
-$('resetProgress').addEventListener('click',()=>{progress=freshProgress();saveProgress();newGame();showCombo('🌱 처음부터 새롭게!');});
+function resetGrowth(){
+ narrator.stop();progress=freshProgress();
+ let removed=false;try{localStorage.removeItem('mb_growth');removed=localStorage.getItem('mb_growth')===null;}catch(e){}
+ const saved=saveProgress();
+ input.keys.clear();input.x=input.y=0;input.pad=null;$('knob').style.transform='';
+ newGame();$('deckScr').classList.add('hidden');$('endScr').classList.add('hidden');$('startScr').classList.remove('hidden');
+ $('resetNotice').textContent=saved||removed?'성장 초기화 완료! STAGE 1 · 레벨 1부터 다시 시작해요. 덱은 유지돼요.':'현재 성장은 초기화했어요. 브라우저 저장소에 접근하지 못해 새로고침하면 이전 기록이 남을 수 있어요.';
+ $('growthControls').scrollIntoView({block:'nearest'});
+}
+for(const id of ['resetProgress','resetFromStory','resetFromEnd'])$(id).addEventListener('click',resetGrowth);
 $('startBtn').disabled=true;
 $('deckBtn').disabled=true;
 $('startBtn').textContent='괴수 그림 불러오는 중…';

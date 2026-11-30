@@ -117,11 +117,44 @@ function renderCampaign(){
   ctx.restore();
  }
 }
-// Native Korean TTS: no keys or remote voice service are required in the page.
-const narrator={serial:0,utterance:null,
- stop(){this.serial++;if(window.speechSynthesis)window.speechSynthesis.cancel();this.utterance=null;},
- speak(text,done,failed){
+// Bundled Korean speech is the primary path, including webviews without system TTS.
+const narrator={serial:0,utterance:null,player:null,mode:null,
+ stop(){
+  this.serial++;
+  if(this.player){this.player.onended=null;this.player.onerror=null;this.player.pause();try{this.player.currentTime=0;}catch(e){}}
+  if(window.speechSynthesis)window.speechSynthesis.cancel();this.utterance=null;
+ },
+ speak(text,done,failed,clips){
   this.stop();const serial=this.serial;
+  if(!clips){this.deviceSpeak(text,done,failed,serial);return;}
+  const queue=Array.isArray(clips)?clips:[clips];let index=0,fallbackStarted=false;
+  const fallback=()=>{
+   if(this.serial!==serial || fallbackStarted)return;fallbackStarted=true;
+   if(this.player){this.player.onended=null;this.player.onerror=null;this.player.pause();}
+   this.deviceSpeak(text,done,failed,serial);
+  };
+  try{
+   const p=this.player||(this.player=new Audio());p.preload='auto';p.loop=false;p.volume=muted?0:1;this.mode='recorded';
+   const play=()=>{
+    if(this.serial!==serial)return;
+    p.src=`assets/voice/ko/${queue[index]}.mp3`;p.load();
+    const result=p.play();
+    if(result&&result.catch)result.catch(error=>{
+     if(this.serial!==serial)return;
+     if(error.name==='NotAllowedError'){failed?.();return;}
+     fallback();
+    });
+   };
+   p.onerror=fallback;
+   p.onended=()=>{
+    if(this.serial!==serial || p.ended===false)return;
+    index++;if(index<queue.length)play();else done?.();
+   };
+   play();
+  }catch(e){fallback();}
+ },
+ deviceSpeak(text,done,failed,serial){
+  this.mode='device';
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){failed?.();return;}
   const u=new SpeechSynthesisUtterance(text);this.utterance=u;u.lang='ko-KR';u.rate=.9;u.pitch=1;u.volume=muted?0:1;
   const voices=speechSynthesis.getVoices(),voice=voices.find(v=>/^ko(?:[-_]|$)/i.test(v.lang));
@@ -145,7 +178,7 @@ function readStory(){
  if(muted){narrator.stop();$('storyVoiceStatus').textContent='음소거 중 · 작전 글을 읽거나 다시 듣기로 음성을 켜 주세요.';return;}
  if(musicBus&&AC)musicBus.gain.setTargetAtTime(.035,AC.currentTime,.1);
  $('storyVoiceStatus').textContent='한국어 내레이션 재생 중';
- narrator.speak(storyText(),()=>{$('storyVoiceStatus').textContent='내레이션 완료 · 작전을 시작해요';},()=>{$('storyVoiceStatus').textContent='한국어 음성을 사용할 수 없어요. 휴대폰의 한국어 TTS를 켜고 다시 듣거나 작전 글을 읽어 주세요.';});
+ narrator.speak(storyText(),()=>{$('storyVoiceStatus').textContent='내레이션 완료 · 작전을 시작해요';},()=>{$('storyVoiceStatus').textContent='음성 파일을 재생하지 못했어요. 다시 듣기를 눌러 재생하거나 작전 글을 읽어 주세요.';},progress.round>4?['chapter-return','story-'+currentStage().key]:'story-'+currentStage().key);
 }
 function launchBattle(){
  if(!G.briefing)return;const resumed=G.briefing.resume;G.briefing=null;narrator.stop();$('storyScr').classList.add('hidden');
@@ -163,8 +196,8 @@ function readLessonRow(){
  if(l.mode==='read'){l.voiceDone=true;$('lessonCountdown').textContent=`${l.row+1}/9 · 이 줄을 천천히 읽어 주세요`;return;}
  const n=l.row+1;
  narrator.speak(`${koreanNumber(l.table)} 곱하기 ${koreanNumber(n)}${[2,4,5,9].includes(n)?'는':'은'} ${koreanNumber(l.table*n)}입니다.`,()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
-  if(G.lesson!==l)return;l.failed=true;$('lessonCountdown').textContent='한국어 TTS를 켜고 다시 듣거나 천천히 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');
- });
+  if(G.lesson!==l)return;l.failed=true;$('lessonCountdown').textContent='음성을 재생하지 못했어요. 다시 듣기를 누르거나 천천히 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');
+ },`table-${l.table}-${n}`);
 }
 function tickLesson(dt){
  const l=G.lesson;if(!l||l.phase!=='reading')return;
