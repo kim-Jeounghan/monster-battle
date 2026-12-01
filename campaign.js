@@ -61,7 +61,7 @@ function specialRoleAttack(u,tg){
   const shots=d.attackStyle==='triple'?3:1;
   for(let i=0;i<shots;i++){
    const target=enemies[i%Math.min(enemies.length,3)],[x,y]=center(target),[sx,sy]=center(u);
-   hitWithRole(u,target,d.dmg/(shots===3?3:1)*(u.side>0 && G.buff>0?1.3:1));
+   hitWithRole(u,target,d.dmg/(shots===3?3:1)*(u.side>0 && G.buff>0?1.45:1));
    G.fx.push({k:'rolebeam',sx:sx+(i-1)*9,sy:sy-20,x,y,t:0,col:shots===3?'#fde047':'#8deaff',width:shots===3?4:7});
   }
   SFX.zap();return true;
@@ -70,12 +70,12 @@ function specialRoleAttack(u,tg){
   const [sx,sy]=[u.x+u.face*45*d.sc,u.y-95*d.sc],[tx,ty]=center(tg),len=Math.hypot(tx-sx,ty-sy)||1,dx=(tx-sx)/len,dy=(ty-sy)/len,length=d.range+110;
   for(const target of [...G.units.filter(o=>o.side!==u.side && o.hp>0),foeLeader(u.side)]){
    const [x,y]=center(target),p=(x-sx)*dx+(y-sy)*dy;
-   if(p>=-20 && p<=length+radiusOf(target) && Math.abs((x-sx)*dy-(y-sy)*dx)<22+radiusOf(target))hitWithRole(u,target,d.dmg);
+   if(p>=-20 && p<=length+radiusOf(target) && Math.abs((x-sx)*dy-(y-sy)*dx)<22+radiusOf(target))hitWithRole(u,target,d.dmg*(u.side>0&&G.buff>0?1.45:1));
   }
   G.fx.push({k:'rolebeam',sx,sy,x:sx+dx*length,y:sy+dy*length,t:0,col:'#ff66c9',width:13});SFX.shot();return true;
  }
  if(d.attackStyle==='slam'){
-  hitWithRole(u,tg,d.dmg*(u.side>0 && G.buff>0?1.3:1));
+  hitWithRole(u,tg,d.dmg*(u.side>0 && G.buff>0?1.45:1));
   G.fx.push({k:'slamwave',x:tg.x,y:tg.y,t:0,r:80});G.shake=Math.max(G.shake,8);SFX.hit();return true;
  }
  return false;
@@ -121,23 +121,24 @@ function renderCampaign(){
 const narrator={serial:0,utterance:null,player:null,mode:null,
  stop(){
   this.serial++;
-  if(this.player){this.player.onended=null;this.player.onerror=null;this.player.pause();try{this.player.currentTime=0;}catch(e){}}
+  if(this.player){this.player.onended=null;this.player.onerror=null;this.player.onloadedmetadata=null;this.player.pause();try{this.player.currentTime=0;}catch(e){}}
   if(window.speechSynthesis)window.speechSynthesis.cancel();this.utterance=null;
  },
- speak(text,done,failed,clips){
+ speak(text,done,failed,clips,startAt=0){
   this.stop();const serial=this.serial;
   if(!clips){this.deviceSpeak(text,done,failed,serial);return;}
   const queue=Array.isArray(clips)?clips:[clips];let index=0,fallbackStarted=false;
   const fallback=()=>{
    if(this.serial!==serial || fallbackStarted)return;fallbackStarted=true;
-   if(this.player){this.player.onended=null;this.player.onerror=null;this.player.pause();}
+   if(this.player){this.player.onended=null;this.player.onerror=null;this.player.onloadedmetadata=null;this.player.pause();}
    this.deviceSpeak(text,done,failed,serial);
   };
   try{
    const p=this.player||(this.player=new Audio());p.preload='auto';p.loop=false;p.volume=muted?0:1;this.mode='recorded';
    const play=()=>{
     if(this.serial!==serial)return;
-    p.src=`assets/voice/ko/${queue[index]}.mp3?v=chant1`;p.load();
+    p.onloadedmetadata=()=>{if(this.serial===serial&&index===0&&startAt>0)p.currentTime=Math.min(startAt,p.duration-.01);};
+    p.src=`assets/voice/ko/${queue[index]}.mp3?v=continuous1`;p.load();
     const result=p.play();
     if(result&&result.catch)result.catch(error=>{
      if(this.serial!==serial)return;
@@ -187,36 +188,47 @@ function launchBattle(){
 const koreanDigit=['영','일','이','삼','사','오','육','칠','팔','구'];
 function koreanNumber(n){if(n<10)return koreanDigit[n];const ten=Math.floor(n/10),one=n%10;return(ten===1?'':koreanDigit[ten])+'십'+(one?koreanDigit[one]:'');}
 function multiplicationChant(table,n){return `${koreanNumber(table)}${koreanNumber(n)}${n===1?'은':''} ${koreanNumber(table*n)}`;}
+function renderLessonRow(){
+ const l=G.lesson;if(!l)return;
+ document.querySelectorAll('.timesFact').forEach((e,i)=>e.classList.toggle('reading',i===l.row));
+ $('lessonCountdown').textContent=l.mode==='read'?'이 줄을 천천히 읽어 주세요':`${multiplicationChant(l.table,l.row+1)} · 함께 외워요`;
+}
 function readLessonRow(){
  if(musicBus&&AC)musicBus.gain.setTargetAtTime(.035,AC.currentTime,.1);
  const l=G.lesson;if(!l||l.phase!=='reading')return;
- l.elapsed=0;l.voiceDone=false;l.failed=false;
- document.querySelectorAll('.timesFact').forEach((e,i)=>e.classList.toggle('reading',i===l.row));
+ l.elapsed=0;l.voiceDone=false;l.failed=false;renderLessonRow();
  $('lessonReadMode').classList.add('hidden');$('lessonReplay').disabled=false;
- $('lessonCountdown').textContent=`${l.row+1}/9 · 소리를 듣고 함께 읽어요`;
- if(l.mode==='read'){l.voiceDone=true;$('lessonCountdown').textContent=`${l.row+1}/9 · 이 줄을 천천히 읽어 주세요`;return;}
- const n=l.row+1;
- $('lessonCountdown').textContent=`${l.row+1}/9 · ${multiplicationChant(l.table,n)} · 박자에 맞춰 함께 외워요`;
- narrator.speak(multiplicationChant(l.table,n),()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
+ if(l.mode==='read'){l.voiceDone=true;return;}
+ const text=Array.from({length:9-l.row},(_,i)=>multiplicationChant(l.table,l.row+i+1)).join(', ')+'.';
+ // One recording per table: row highlighting follows the audio clock.
+ narrator.speak(text,()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
   if(G.lesson!==l)return;l.failed=true;$('lessonCountdown').textContent='음성을 재생하지 못했어요. 다시 듣기를 누르거나 천천히 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');
- },`table-${l.table}-${n}`);
+ },`lesson-table-${l.table}`,LESSON_CUES[l.table].starts[l.row]);
 }
 function tickLesson(dt){
  const l=G.lesson;if(!l||l.phase!=='reading')return;
  l.elapsed+=dt;
- if(l.elapsed>15&&!l.voiceDone&&!l.failed){narrator.stop();l.failed=true;$('lessonCountdown').textContent='음성이 멈췄어요. 다시 듣거나 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');}
- if(l.voiceDone && l.elapsed>=(l.mode==='read'?3:2.2)){
-  l.row++;if(l.row<9)readLessonRow();else{
-   narrator.stop();l.phase='review';l.reviewIndex=0;l.questions=shuffle([2,3,4,5,6,7,8,9]).slice(0,2);showLessonReview();
+ if(l.mode==='voice'){
+  if(l.failed)return;
+  if(narrator.mode==='recorded'&&narrator.player){
+   const time=narrator.player.currentTime,starts=LESSON_CUES[l.table].starts;
+   let row=0;while(row<8&&time>=starts[row+1])row++;
+   if(row!==l.row){l.row=row;renderLessonRow();}
   }
+  if(l.elapsed>LESSON_CUES[l.table].duration+15&&!l.voiceDone){narrator.stop();l.failed=true;$('lessonCountdown').textContent='음성이 멈췄어요. 다시 듣거나 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');return;}
+  if(!l.voiceDone)return;
+ }else{
+  if(l.elapsed<3)return;
+  if(l.row<8){l.row++;readLessonRow();return;}
  }
+ narrator.stop();l.phase='review';l.reviewIndex=0;l.questions=shuffle([2,3,4,5,6,7,8,9]).slice(0,2);showLessonReview();
 }
 function showLessonReview(){
  const l=G.lesson;if(!l)return;
  document.querySelectorAll('.timesFact').forEach(e=>e.classList.remove('reading'));
  $('lessonReview').classList.remove('hidden');$('lessonReplay').disabled=true;
  const n=l.questions[l.reviewIndex],a=l.table*n;
- l.correct=a;$('lessonReviewQuestion').textContent=`확인 ${l.reviewIndex+1}/2: ${l.table} × ${n} = ?`;
+ l.correct=a;$('lessonReviewQuestion').textContent=`${l.table} × ${n} = ?`;
  $('lessonReviewChoices').replaceChildren();
  for(const value of shuffle([a,a+1,a+2,Math.max(0,a-1)])){
   const b=document.createElement('button');b.className='sm';b.textContent=String(value);b.dataset.answer=String(value);

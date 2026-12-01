@@ -193,7 +193,8 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
  <p id="storyVoiceStatus"></p><div class="row"><button id="storyReplay" class="sm">🔊 내레이션 다시 듣기</button><button id="storyStart" class="big">작전 시작!</button><button id="resetFromStory" class="sm">성장 초기화 · 처음으로</button></div>
 </div>
 <script src="kaiju.js?v=ae83f8f342d7"></script>
-<script src="campaign.js?v=19656a033b14"></script>
+<script src="lesson-cues.js?v=da099639f48b"></script>
+<script src="campaign.js?v=66bf699b2bce"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -936,7 +937,7 @@ try {
   if (saved && Object.keys(progress).every(k => Number.isSafeInteger(saved[k]) && saved[k] >= (k === 'round' || k === 'level' ? 1 : 0) && saved[k] <= 1000000)) progress = {...progress,...saved};
 } catch(e) {}
 function saveProgress() { try { const data=JSON.stringify(progress);localStorage.setItem('mb_growth',data);return localStorage.getItem('mb_growth')===data; } catch(e) {return false;} }
-const heroMaxHp = (level=progress.level) => Math.round((LEADER.hp+(level-1)*250)*.35);
+const heroMaxHp = (level=progress.level) => Math.round(Math.round((LEADER.hp+(level-1)*250)*.35)*1.2);
 function refreshSavedGrowth(){ $('savedGrowthSummary').textContent=`저장된 성장: STAGE ${progress.round} · Lv.${progress.level} · ${evolutionName()} · 공격 +${progress.attack} / 방어 +${progress.defense}`; }
 const xpNeeded = () => 80 + (progress.level-1)*40;
 const evolution = () => progress.level >= 8 ? 3 : progress.level >= 5 ? 2 : progress.level >= 3 ? 1 : 0;
@@ -949,7 +950,7 @@ function gainXP(amount) {
   let levels = 0;
   while (progress.xp >= xpNeeded()) { progress.xp -= xpNeeded(); progress.level++; levels++; }
   if (levels) {
-    G.ally.maxHp = heroMaxHp(); G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+175*levels);
+    G.ally.maxHp = heroMaxHp(); G.ally.hp = Math.min(G.ally.maxHp, G.ally.hp+210*levels);
     applyEvolution(); banner(evolution() > oldEvolution ? `✨ ${evolutionName()} 진화!` : `⭐ 레벨 ${progress.level}!`);
   }
   saveProgress();
@@ -1078,7 +1079,8 @@ function spawnUnit(type, side, x, y) {
   return out;
 }
 function castSpell(type, side, x, y) {
-  const d = DEFS[type];
+  const base=DEFS[type];
+  const d=side>0&&type==='thunder'?{...base,dmg:base.dmg*2}:side>0&&type==='shield'?{...base,shield:base.shield*1.5}:base;
   if (type === 'thunder') { G.fx.push({ k: 'thunder', x, y, t: 0, side, done: false, d }); SFX.thunder(); }
   else if (type === 'missile') { G.fx.push({ k: 'missile', x, y, sx: side > 0 ? x : W + 40, sy: -60, t: 0, side, done: false, d }); SFX.whistle(); }
   else if (type === 'shield') {
@@ -1162,7 +1164,7 @@ function pickTarget(u) {
 function unitAttack(u, tg) {
   const d = u.d; u.atk = 1;
   if(specialRoleAttack(u,tg))return;
-  const bf = u.side > 0 && G.buff > 0 ? 1.3 : 1;
+  const bf = u.side > 0 && G.buff > 0 ? 1.45 : 1;
   if (d.range > 60) { fire(u, tg, d.dmg * bf, d.proj, d.aoe || 0, false, !!d.slow); }
   else {
     let dmg = d.dmg * bf;
@@ -1293,10 +1295,10 @@ function showRewards(section='main') {
       b.disabled=locked;
     }
   } else {
-    rewardButton('💚 재생 파동','최대 체력의 25%를 즉시 회복',()=>claimReward('skill','heal'));
-    rewardButton('🌩️ 번개 폭풍','가장 가까운 적에게 범위 공격',()=>claimReward('skill','thunder'));
-    rewardButton('🛡️ 보호막','고질라와 주변 아군 보호',()=>claimReward('skill','shield'));
-    rewardButton('🔥 전군 돌격','7초 동안 아군 속도·공격 강화',()=>claimReward('skill','charge'));
+    rewardButton('💚 재생 파동','최대 체력의 37.5%를 즉시 회복',()=>claimReward('skill','heal'));
+    rewardButton('🌩️ 번개 폭풍',`피해 ${DEFS.thunder.dmg*2} · 가장 가까운 적에게 범위 공격`,()=>claimReward('skill','thunder'));
+    rewardButton('🛡️ 보호막','보호막 390 · 고질라와 주변 아군 보호',()=>claimReward('skill','shield'));
+    rewardButton('🔥 전군 돌격','7초 동안 공격 +45% · 부하 이동·공격 속도 +60%',()=>claimReward('skill','charge'));
   }
   $('rewardChoices').querySelector('button:not(:disabled)')?.focus();
 }
@@ -1313,7 +1315,7 @@ function claimReward(kind,type) {
   } else if(kind==='summon') {
     const x=clamp(G.ally.x,90,W-90), y=clamp(G.ally.y-65,ALLY_ZONE+30,H-70);
     spawnUnit(type,1,x,y); G.deployed++; SFX.summon(); banner(`${DEFS[type].name} 출격!`);
-  } else if(type==='heal') { G.ally.hp=Math.min(G.ally.maxHp,G.ally.hp+G.ally.maxHp*.25); SFX.charge(1); showCombo('💚 체력 회복!'); }
+  } else if(type==='heal') { G.ally.hp=Math.min(G.ally.maxHp,G.ally.hp+G.ally.maxHp*.375); SFX.charge(1); showCombo('💚 체력 회복!'); }
   else {
     const target=type==='thunder' ? G.units.filter(o=>o.side<0 && o.hp>0).sort((a,b)=>Math.hypot(a.x-G.ally.x,a.y-G.ally.y)-Math.hypot(b.x-G.ally.x,b.y-G.ally.y))[0] || G.enemy : G.ally;
     castSpell(type,1,target.x,target.y);
@@ -1334,7 +1336,7 @@ function heroMove(dt) {
   }
   const len = Math.hypot(ix, iy);
   if (len > 0.15 && G.running && A.hp > 0) {
-    const nx = ix / Math.max(1, len), ny = iy / Math.max(1, len), sp = HERO.spd * (G.buff > 0 ? 1.25 : 1) * (A.slowT > 0 ? 0.6 : 1);
+    const nx = ix / Math.max(1, len), ny = iy / Math.max(1, len), sp = HERO.spd * (G.buff > 0 ? 1.375 : 1) * (A.slowT > 0 ? 0.6 : 1);
     A.tang = Math.atan2(iy, ix); A.walk = true;
     let x = A.x + nx * sp * dt, y = A.y + ny * sp * dt;
     x = clamp(x, 50 + 40, W - 50 - 40); y = clamp(y, 150, H - 50);
@@ -1360,7 +1362,7 @@ function heroBite() { // 플라즈마 샷: 입에서 바라보는 방향으로 �
   const A = G.ally; if (!G.running || G.mission || G.reward || A.bite > 0 || A.hp <= 0 || G.beam) return;
   initAudio(); A.bite = HERO.biteCd; A.atk = 1; A.open = 1; A.mglow = 0.8;
   const [mx, my] = mouthOf(A), dx = A.dir[0], dy = A.dir[1];
-  const bf = G.buff > 0 ? 1.3 : 1, fv = G.fever > 0 ? 1.3 : 1, dmg = HERO.shotDmg * bf * fv;
+  const bf = G.buff > 0 ? 1.45 : 1, fv = G.fever > 0 ? 1.3 : 1, dmg = HERO.shotDmg * bf * fv;
   const ex = mx + dx * HERO.shotLen, ey = my + dy * HERO.shotLen;
   const onLine = (px, py, r) => { const s = clamp(((px - mx) * dx + (py - my) * dy) / HERO.shotLen, 0, 1); return Math.hypot(px - mx - dx * s * HERO.shotLen, py - my - dy * s * HERO.shotLen) < HERO.shotW + r; };
   let hit = 0;
@@ -1420,7 +1422,7 @@ function update(dt) {
     if (!tg) { u.walk = false; continue; }
     const tx = tg.x, ty = tg.y;
     const dist = Math.hypot(tx - u.x, ty - u.y) - radiusOf(tg) - u.d.r;
-    const sl = u.slowT > 0 ? 0.55 : 1, fv = u.side > 0 && fever ? 1.5 : 1, bf = u.side > 0 && G.buff > 0 ? 1.4 : 1;
+    const sl = u.slowT > 0 ? 0.55 : 1, fv = u.side > 0 && fever ? 1.5 : 1, bf = u.side > 0 && G.buff > 0 ? 1.6 : 1;
     if (dist <= u.d.range) {
       u.walk = false;
       if (Math.abs(tx - u.x) > 4) u.face = tx > u.x ? 1 : -1;

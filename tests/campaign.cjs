@@ -81,16 +81,19 @@ const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
    });assert.ok(ocean.sealed&&ocean.noRegen&&ocean.regen&&ocean.airSafe&&ocean.groundHit);
    // No click, Enter, or a single long timer tick can bypass the reading.
    await page.evaluate(()=>{progress.round=1;newGame();G.running=false;G.over=true;G.result='win';showLesson();});
+   await page.evaluate(()=>{G.lesson.voiceDone=false;});
    assert.equal(await page.locator('#lessonContinue').isDisabled(),true);
    await page.keyboard.press('Enter');await page.evaluate(()=>{finishLesson();update(2.3);});assert.equal(await page.evaluate(()=>progress.round),1);
    const earlyPhase=await page.evaluate(()=>G.lesson.phase);assert.equal(earlyPhase,'reading');
+   await page.evaluate(()=>{narrator.player.ended=true;narrator.player.onended?.();});
    for(let i=0;i<9;i++){if(await page.evaluate(()=>G.lesson.phase==='review'))break;await page.evaluate(()=>update(3));}
    const correct=await page.evaluate(()=>G.lesson.correct);
    await page.locator(`#lessonReviewChoices button:not([data-answer="${correct}"])`).first().click();
    assert.equal(await page.evaluate(()=>G.lesson.reviewIndex),0);assert.equal(await page.locator('#lessonContinue').isDisabled(),true);
    await completeLesson(page);
    const spoken=await page.evaluate(()=>__spoken.filter(s=>/^(이일은|이[이삼사오육칠팔구]) /.test(s.text)));
-   assert.equal(spoken.length,9);assert.equal(spoken[0].text,'이일은 이');assert.equal(spoken[8].text,'이구 십팔');
+   assert.equal(spoken.length,1);assert.match(spoken[0].text,/^이일은 이, 이이 사/);assert.match(spoken[0].text,/이구 십팔\.$/);
+   assert.match(await page.locator('#lessonReviewQuestion').innerText(),/^2 × [2-9] = \?$/);
    assert.equal(await page.locator('#storyScr').isVisible(),true);assert.equal(await page.evaluate(()=>progress.round),2);
    await page.locator('#storyStart').click();await page.locator('#tacticsBtn').click();
    const time=await page.evaluate(()=>G.left);await page.evaluate(()=>update(10));assert.equal(await page.evaluate(()=>G.left),time);

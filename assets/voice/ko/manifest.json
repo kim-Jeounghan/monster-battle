@@ -29,652 +29,140 @@
     "duration": 6.189,
     "sha256": "032c941d67e65fc1fcded14aaf0995cb7cf5f14e61bc132939b176dda1a7ac84"
   },
-  "table-2-1": {
-    "text": "이일은 이",
-    "file": "table-2-1.mp3",
-    "duration": 3.0,
-    "sha256": "1f3499941c2364f74b8b46a2a501f1fa01307c8d1a3fb514573237d4d61d4a3b",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-2": {
-    "text": "이이 사",
-    "file": "table-2-2.mp3",
-    "duration": 3.0,
-    "sha256": "a77da5c708254a401d04a3a86c2bfb533db4c456d9c870196e922ea98a6f009e",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-3": {
-    "text": "이삼 육",
-    "file": "table-2-3.mp3",
-    "duration": 3.0,
-    "sha256": "fd7f65f6793595d71163b44d1a7be1532a2f07c867b0ed5f6fc680368eed5989",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-4": {
-    "text": "이사 팔",
-    "file": "table-2-4.mp3",
-    "duration": 3.0,
-    "sha256": "af118a87b903413fef3129875359327794e9b81c0d04040926c08ec9e37f89be",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-5": {
-    "text": "이오 십",
-    "file": "table-2-5.mp3",
-    "duration": 3.0,
-    "sha256": "df634de497c4ae7bbe52db1ff88a79ff2b4e97eff910cf92f005bded7a0d21f3",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-6": {
-    "text": "이육 십이",
-    "file": "table-2-6.mp3",
-    "duration": 3.0,
-    "sha256": "eebf686236af9698f03cb608ad82adf445b13cb103e0cefca420e7c4eff0091a",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-7": {
-    "text": "이칠 십사",
-    "file": "table-2-7.mp3",
-    "duration": 3.0,
-    "sha256": "823eb5d0d35e3caa3960d6d6ac46e04a7389808f4b8ac803e5e2146e52d6da35",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-8": {
-    "text": "이팔 십육",
-    "file": "table-2-8.mp3",
-    "duration": 3.0,
-    "sha256": "5c70501dbd30c4f06de057c34ed714cbb36d2f8fc981c1dffcfd5cbf86e46719",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-2-9": {
-    "text": "이구 십팔",
-    "file": "table-2-9.mp3",
-    "duration": 3.0,
-    "sha256": "3b44eb6621a5fdec8daaa8ff413d10c9b7ac6872c92a31ae1ab1c0597f621fb5",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-1": {
-    "text": "삼일은 삼",
-    "file": "table-3-1.mp3",
-    "duration": 3.0,
-    "sha256": "3a3b76e94f39fc52bad6d9a0297ac7ea6c0c996b3c6efd32b962a1065b053f16",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-2": {
-    "text": "삼이 육",
-    "file": "table-3-2.mp3",
-    "duration": 3.0,
-    "sha256": "5633bb570631f06e7c184e0d75e59b31690627108eab04203b9e1875b7e425b2",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-3": {
-    "text": "삼삼 구",
-    "file": "table-3-3.mp3",
-    "duration": 3.0,
-    "sha256": "c0b2e8e924c0c80d3d5b38af64a144e74df9c24a86f95814ebf1e47341b7244f",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-4": {
-    "text": "삼사 십이",
-    "file": "table-3-4.mp3",
-    "duration": 3.0,
-    "sha256": "4e2eda58be7f733760a3086be8461a77f8a1698bf785dbd9f5016e02e1dc5075",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-5": {
-    "text": "삼오 십오",
-    "file": "table-3-5.mp3",
-    "duration": 3.0,
-    "sha256": "7ab00542032fb955de54901ab119d701bc4bd764d30e012706d918cf6b04c6ec",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-6": {
-    "text": "삼육 십팔",
-    "file": "table-3-6.mp3",
-    "duration": 3.0,
-    "sha256": "d301640baa85a614a0f80e4afa808b415fbd66d235075af80f6e95a9fc9561ba",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-7": {
-    "text": "삼칠 이십일",
-    "file": "table-3-7.mp3",
-    "duration": 3.0,
-    "sha256": "79c956b4e0f1879bd1b01a58708a979f84a9ecae911a42e0910ac5671be368ac",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-8": {
-    "text": "삼팔 이십사",
-    "file": "table-3-8.mp3",
-    "duration": 3.0,
-    "sha256": "9344e358b688869b91c631e75e4244df0cc730ebd9854cb8c1b6dfae25eeb9fd",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-3-9": {
-    "text": "삼구 이십칠",
-    "file": "table-3-9.mp3",
-    "duration": 3.0,
-    "sha256": "5e4cf8de9ad2b3bc1360ac509f5b5eb9bed2070d85eb057cf92b0096cf1016f5",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-1": {
-    "text": "사일은 사",
-    "file": "table-4-1.mp3",
-    "duration": 3.0,
-    "sha256": "f2e06e3049540e802b1f7437d8a8cb76494a8bf57bd01a62c456bed6e3888f71",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-2": {
-    "text": "사이 팔",
-    "file": "table-4-2.mp3",
-    "duration": 3.0,
-    "sha256": "b633fcb41c0b9f4e054e95ba6de02e903bb34b6f4aede4aa4d84003f7f2b423f",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-3": {
-    "text": "사삼 십이",
-    "file": "table-4-3.mp3",
-    "duration": 3.0,
-    "sha256": "bb86d2e0f3f169327b6cab2fec430d4b5d8ecefb6e16c7871a2eb7c24461f28d",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-4": {
-    "text": "사사 십육",
-    "file": "table-4-4.mp3",
-    "duration": 3.0,
-    "sha256": "8a79710013bcc77c7bed835339dbb9d13bd5ff807900de10a2f1fc4e54241404",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-5": {
-    "text": "사오 이십",
-    "file": "table-4-5.mp3",
-    "duration": 3.0,
-    "sha256": "23f72b4ff00fa413e2a6a686741ea6a7559633c97311a343d573494825bbd191",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-6": {
-    "text": "사육 이십사",
-    "file": "table-4-6.mp3",
-    "duration": 3.0,
-    "sha256": "3c3ad63e1e5bf09db44ee05f9e4ce1cb65a68a2d7d010ca5eaaaeab3dec8b1ec",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-7": {
-    "text": "사칠 이십팔",
-    "file": "table-4-7.mp3",
-    "duration": 3.0,
-    "sha256": "8d2bfacec82f79e9a02409aa60a263e71ae24414048275ea7ca0eac7c80ebec5",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-8": {
-    "text": "사팔 삼십이",
-    "file": "table-4-8.mp3",
-    "duration": 3.0,
-    "sha256": "eefa08e70d0e6f93c40ca1be15e9a55685b80d157dfa0d68267cee90ed0680d6",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-4-9": {
-    "text": "사구 삼십육",
-    "file": "table-4-9.mp3",
-    "duration": 3.0,
-    "sha256": "93d7d6f69ed4e7e225f31b823a5be78591f69f101bc7baaf0160acf90e54962b",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-1": {
-    "text": "오일은 오",
-    "file": "table-5-1.mp3",
-    "duration": 3.0,
-    "sha256": "4bef97888fd4d494df9824d3c4c1d2fbdc62b8f47e0028a48b2e7e914777e43e",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-2": {
-    "text": "오이 십",
-    "file": "table-5-2.mp3",
-    "duration": 3.0,
-    "sha256": "bb65d92535c167b248de8fb78d63dce61b2b740c4192f4a905edd7899f7a3ba2",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-3": {
-    "text": "오삼 십오",
-    "file": "table-5-3.mp3",
-    "duration": 3.0,
-    "sha256": "efaaeac19304e238f121bc093cc52ff5c62e573bf0e60fd92d3051d30cddedf1",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-4": {
-    "text": "오사 이십",
-    "file": "table-5-4.mp3",
-    "duration": 3.0,
-    "sha256": "a86bbb4f0e9aebd37287b791ec1216c6c6c43e1218c6861f45d0553d1a89b653",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-5": {
-    "text": "오오 이십오",
-    "file": "table-5-5.mp3",
-    "duration": 3.0,
-    "sha256": "2bea42d24e9873e2ae715e5da0fdf355839bcb19abfba6a0873c4b39c20ad59d",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-6": {
-    "text": "오육 삼십",
-    "file": "table-5-6.mp3",
-    "duration": 3.0,
-    "sha256": "bad10291322518ae475cc940024d8e7f8ed52cdba6d3d1c98d7063cbe6bb0db1",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-7": {
-    "text": "오칠 삼십오",
-    "file": "table-5-7.mp3",
-    "duration": 3.0,
-    "sha256": "f031715f832967a69b1217520004c6c71268b094500bacee5d6eded7d69466cd",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-8": {
-    "text": "오팔 사십",
-    "file": "table-5-8.mp3",
-    "duration": 3.0,
-    "sha256": "ad4ded242f9e0c160250d383ae6043c2a0f2295e6acab053b17a2dce1598c7f3",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-5-9": {
-    "text": "오구 사십오",
-    "file": "table-5-9.mp3",
-    "duration": 3.0,
-    "sha256": "ffc64e8b0161ba9179447535a5a4d2ca166e1873ee09bb2f8ff447c9961b6913",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-1": {
-    "text": "육일은 육",
-    "file": "table-6-1.mp3",
-    "duration": 3.0,
-    "sha256": "8aa820fa75704253fde7c4a6939d791099d40f21ab9137e963503ee025e28d4d",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-2": {
-    "text": "육이 십이",
-    "file": "table-6-2.mp3",
-    "duration": 3.0,
-    "sha256": "9a5c719f44024f45642f03e2aa84517375b94477c0409dfe30c5c5ee6804bfc1",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-3": {
-    "text": "육삼 십팔",
-    "file": "table-6-3.mp3",
-    "duration": 3.0,
-    "sha256": "889d591f717c975ade8e0cf669f750ebc7ef4a1b2060f7693e6eada9f9713cbd",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-4": {
-    "text": "육사 이십사",
-    "file": "table-6-4.mp3",
-    "duration": 3.0,
-    "sha256": "075c8438040a3dbf6655ec3189a4c77aebd5026a17b6a9ca666e96bd7c3eb9e7",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-5": {
-    "text": "육오 삼십",
-    "file": "table-6-5.mp3",
-    "duration": 3.0,
-    "sha256": "af5abf845b2bdc4c39e34760d44b6cd82cbdf29791b7d17b6e67c4a92ffb3645",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-6": {
-    "text": "육육 삼십육",
-    "file": "table-6-6.mp3",
-    "duration": 3.0,
-    "sha256": "46a9d76444937a3c66764c3f636b69c9bbbe3bb645b7ea7fdde2345af5861ec2",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-7": {
-    "text": "육칠 사십이",
-    "file": "table-6-7.mp3",
-    "duration": 3.0,
-    "sha256": "a375ddc8d11ad3918c04a8f650d25be79d4411d6f968d1663df84cf3d8a7dd83",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-8": {
-    "text": "육팔 사십팔",
-    "file": "table-6-8.mp3",
-    "duration": 3.0,
-    "sha256": "838839f1a7b59bddfe1ce3143f0b788c73b0296f63e270a6fcc1ae9025841ea7",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-6-9": {
-    "text": "육구 오십사",
-    "file": "table-6-9.mp3",
-    "duration": 3.0,
-    "sha256": "1d320fdc92b66c14b1110c3c87ced6565199b255a5567ed0b5194e748f60ef55",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-1": {
-    "text": "칠일은 칠",
-    "file": "table-7-1.mp3",
-    "duration": 3.0,
-    "sha256": "4a479d13a7551d3dcf753753637ece901bfde44062efc6c32f2ee5941210cc14",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-2": {
-    "text": "칠이 십사",
-    "file": "table-7-2.mp3",
-    "duration": 3.0,
-    "sha256": "54c78df79351b95e47fdb719574c2383bfe8aeff8d10895f9a4d7848266cc904",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-3": {
-    "text": "칠삼 이십일",
-    "file": "table-7-3.mp3",
-    "duration": 3.0,
-    "sha256": "f3575345cb9eb2706214ba20beb05b96439c758efff12ce848eeb56d1537c5c9",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-4": {
-    "text": "칠사 이십팔",
-    "file": "table-7-4.mp3",
-    "duration": 3.0,
-    "sha256": "771f3f9682a861372c5ae8fbdce1cfce7b033ab3ec9cd2a53df9ac510a08a18a",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-5": {
-    "text": "칠오 삼십오",
-    "file": "table-7-5.mp3",
-    "duration": 3.0,
-    "sha256": "968161fef8a4c01b813136f25cd021d885fdf0a55e361d5f60fd2582f6ba9041",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-6": {
-    "text": "칠육 사십이",
-    "file": "table-7-6.mp3",
-    "duration": 3.0,
-    "sha256": "286825ad081bae4d51fcf20a608717df29d4e6b821d8b20beef3f5deb0267e24",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-7": {
-    "text": "칠칠 사십구",
-    "file": "table-7-7.mp3",
-    "duration": 3.0,
-    "sha256": "979e7ed482c1a8ea7310d367c8ba7ba182a305f060b2b1bf9ad0472440f7add1",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-8": {
-    "text": "칠팔 오십육",
-    "file": "table-7-8.mp3",
-    "duration": 3.0,
-    "sha256": "4c757b58f82c676e257b9d976981df2a70656de97194a93d388cc1950fe23908",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-7-9": {
-    "text": "칠구 육십삼",
-    "file": "table-7-9.mp3",
-    "duration": 3.0,
-    "sha256": "767359b2d1c94c81a58d8b7ef5222b4130cf70e5a1d57233792b5f03f4f5e656",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-1": {
-    "text": "팔일은 팔",
-    "file": "table-8-1.mp3",
-    "duration": 3.0,
-    "sha256": "fd2e345573af93d0e393f11c52addf72def0e7a4bee56387628eefa4c5935b3a",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-2": {
-    "text": "팔이 십육",
-    "file": "table-8-2.mp3",
-    "duration": 3.0,
-    "sha256": "cc207884d4dc0e98d4e69989a8910b2a07eb2fffb057e5fb095ce22c3b7cad02",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-3": {
-    "text": "팔삼 이십사",
-    "file": "table-8-3.mp3",
-    "duration": 3.0,
-    "sha256": "ecc919c4a09c51e2043080b85b38f2806b407acd159502e7dd35d147172f7f63",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-4": {
-    "text": "팔사 삼십이",
-    "file": "table-8-4.mp3",
-    "duration": 3.0,
-    "sha256": "ce0613f3f2b373531bce09ee7c8c1273179873dcef7ab8e98b2346b47ea037f9",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-5": {
-    "text": "팔오 사십",
-    "file": "table-8-5.mp3",
-    "duration": 3.0,
-    "sha256": "4a8e27e0137f085a32220e25b48384d7fdb1829f03c893fabee43cd1fa297944",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-6": {
-    "text": "팔육 사십팔",
-    "file": "table-8-6.mp3",
-    "duration": 3.0,
-    "sha256": "0d519648c21a148c1ec9ccbdd179003dc8ccb403838cd066f84cf996950c56b8",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-7": {
-    "text": "팔칠 오십육",
-    "file": "table-8-7.mp3",
-    "duration": 3.0,
-    "sha256": "b25dbc219ca64c6974542d622e5deaab88adc047df29300ddf36617bba4ec13f",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-8": {
-    "text": "팔팔 육십사",
-    "file": "table-8-8.mp3",
-    "duration": 3.0,
-    "sha256": "e20b6a959a3f6b2c686a0c5428cfd03c8836b21e8b2103426b56f36aa8b9438c",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-8-9": {
-    "text": "팔구 칠십이",
-    "file": "table-8-9.mp3",
-    "duration": 3.0,
-    "sha256": "ddb08a462882738886f667968d2a1b42e1ffe310a1421901ec46c22f51c2b382",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-1": {
-    "text": "구일은 구",
-    "file": "table-9-1.mp3",
-    "duration": 3.0,
-    "sha256": "3b5a16a91c40ee9abae2a29837fb3c18467541eecab704552cfa0942d8379525",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-2": {
-    "text": "구이 십팔",
-    "file": "table-9-2.mp3",
-    "duration": 3.0,
-    "sha256": "715c3c281661feebc616957e0d07f38046aaf3d9aa1bc362eeb61652512eb497",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-3": {
-    "text": "구삼 이십칠",
-    "file": "table-9-3.mp3",
-    "duration": 3.0,
-    "sha256": "fffc36dd4a43d0336ffae3c3bfacaf193b6c6320f5ae31e1e9488b13a9930e65",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-4": {
-    "text": "구사 삼십육",
-    "file": "table-9-4.mp3",
-    "duration": 3.0,
-    "sha256": "b6b222656fe06c601fd5ce36ecee9e7dd06f892c3786a34f33ed4459eb7a65c2",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-5": {
-    "text": "구오 사십오",
-    "file": "table-9-5.mp3",
-    "duration": 3.0,
-    "sha256": "cef5bb20426a36fc97a26a23e7a9247372ad00335400edebe10462c10b82885a",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-6": {
-    "text": "구육 오십사",
-    "file": "table-9-6.mp3",
-    "duration": 3.0,
-    "sha256": "0bbc852090b324844ba5707e56c69dd24d77eb58e0d3c0cc1409bc71fc533040",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-7": {
-    "text": "구칠 육십삼",
-    "file": "table-9-7.mp3",
-    "duration": 3.0,
-    "sha256": "5ecf1cb1fc4719c9ef6eed376b96af1505de9b487e46576d4926d51c9281b812",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-8": {
-    "text": "구팔 칠십이",
-    "file": "table-9-8.mp3",
-    "duration": 3.0,
-    "sha256": "a1099467631c31108a635fa55bc8e42691dc9da25cfa8cd191a2bf6381edbe8b",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
-  },
-  "table-9-9": {
-    "text": "구구 팔십일",
-    "file": "table-9-9.mp3",
-    "duration": 3.0,
-    "sha256": "59705dcf1f1722b4f0a5eafb8f0da40f0bc5f1fac9251377322f2fabcd29598f",
-    "bpm": 80,
-    "beats": 4,
-    "answerAt": 1.5
+  "lesson-table-2": {
+    "text": "이일은 이, 이이 사, 이삼 육, 이사 팔, 이오 십, 이육 십이, 이칠 십사, 이팔 십육, 이구 십팔.",
+    "file": "lesson-table-2.mp3",
+    "duration": 15.093,
+    "sha256": "1ff828174c0efd9bd0e632fbea01667d322d64c4408c42976c9a2f596dadf5a7",
+    "rowStarts": [
+      0.0,
+      1.8692,
+      3.0302,
+      5.2477,
+      6.9544,
+      8.2199,
+      9.6247,
+      11.2152,
+      12.9219
+    ]
+  },
+  "lesson-table-3": {
+    "text": "삼일은 삼, 삼이 육, 삼삼 구, 삼사 십이, 삼오 십오, 삼육 십팔, 삼칠 이십일, 삼팔 이십사, 삼구 이십칠.",
+    "file": "lesson-table-3.mp3",
+    "duration": 18.5992,
+    "sha256": "d90c929d308aaa19bf85bdc42f8f74c1f3a3962913133d75f0da49f9e8a84893",
+    "rowStarts": [
+      0.0,
+      2.0782,
+      3.1231,
+      4.853,
+      6.9544,
+      8.8584,
+      11.3081,
+      13.5953,
+      15.3832
+    ]
+  },
+  "lesson-table-4": {
+    "text": "사일은 사, 사이 팔, 사삼 십이, 사사 십육, 사오 이십, 사육 이십사, 사칠 이십팔, 사팔 삼십이, 사구 삼십육.",
+    "file": "lesson-table-4.mp3",
+    "duration": 17.3221,
+    "sha256": "cb7c6a0cd3d65be101b9e9b55e234569f5dc9d5e296816d4d2dc3f56e42f1520",
+    "rowStarts": [
+      0.0,
+      2.1943,
+      4.1796,
+      5.8282,
+      7.3143,
+      8.9165,
+      10.8553,
+      12.62,
+      14.8376
+    ]
+  },
+  "lesson-table-5": {
+    "text": "오일은 오, 오이 십, 오삼 십오, 오사 이십, 오오 이십오, 오육 삼십, 오칠 삼십오, 오팔 사십, 오구 사십오.",
+    "file": "lesson-table-5.mp3",
+    "duration": 15.7663,
+    "sha256": "5cbc2ca92a527da76dcc1f8aaf0d89c913540b60e1f02fcf853736b398998345",
+    "rowStarts": [
+      0.0,
+      1.3932,
+      2.9954,
+      4.5859,
+      6.1301,
+      7.6161,
+      9.7872,
+      11.7957,
+      13.3863
+    ]
+  },
+  "lesson-table-6": {
+    "text": "육일은 육, 육이 십이, 육삼 십팔, 육사 이십사, 육오 삼십, 육육 삼십육, 육칠 사십이, 육팔 사십팔, 육구 오십사.",
+    "file": "lesson-table-6.mp3",
+    "duration": 18.7385,
+    "sha256": "49594fa795a9fadff29b1ae1934dacbbb8fdedfa960e5264431f8712da31b042",
+    "rowStarts": [
+      0.0,
+      1.9389,
+      3.3785,
+      5.3406,
+      7.1053,
+      9.1371,
+      11.5751,
+      13.8623,
+      15.8941
+    ]
+  },
+  "lesson-table-7": {
+    "text": "칠일은 칠, 칠이 십사, 칠삼 이십일, 칠사 이십팔, 칠오 삼십오, 칠육 사십이, 칠칠 사십구, 칠팔 오십육, 칠구 육십삼.",
+    "file": "lesson-table-7.mp3",
+    "duration": 19.3074,
+    "sha256": "45e07ca0aaa0e83f802ffc11af7e831f0f25cf4e711fcfdc8a6c4b565a0bf85c",
+    "rowStarts": [
+      0.0,
+      1.4396,
+      3.9706,
+      6.2462,
+      8.0805,
+      10.1123,
+      12.7245,
+      14.7331,
+      16.8112
+    ]
+  },
+  "lesson-table-8": {
+    "text": "팔일은 팔, 팔이 십육, 팔삼 이십사, 팔사 삼십이, 팔오 사십, 팔육 사십팔, 팔칠 오십육, 팔팔 육십사, 팔구 칠십이.",
+    "file": "lesson-table-8.mp3",
+    "duration": 18.5411,
+    "sha256": "3cb0d108adb2dca447a19d42ead7a15bcd4821ffe7628991e5a0ad4a9593552a",
+    "rowStarts": [
+      0.0,
+      1.6022,
+      3.5527,
+      5.4567,
+      7.86,
+      9.8569,
+      11.9583,
+      13.723,
+      15.5458
+    ]
+  },
+  "lesson-table-9": {
+    "text": "구일은 구, 구이 십팔, 구삼 이십칠, 구사 삼십육, 구오 사십오, 구육 오십사, 구칠 육십삼, 구팔 칠십이, 구구 팔십일.",
+    "file": "lesson-table-9.mp3",
+    "duration": 20.7006,
+    "sha256": "35641ca832aa080f7ec2dae5f3361128342f89437ad50bb5ad0ae86eaf2e21a4",
+    "rowStarts": [
+      0.0,
+      1.8692,
+      3.8429,
+      6.1533,
+      8.2779,
+      10.6115,
+      12.9567,
+      15.4064,
+      17.7865
+    ]
   }
 }
