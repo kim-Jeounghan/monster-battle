@@ -44,7 +44,7 @@ function tickHealer(u,dt){
  u.walk=false;
  if(!u.d.build){
   const gx=clamp(follow.x+45,70,W-70),gy=clamp(follow.y+(u.side>0?80:-80),70,H-45),[wx,wy]=waypoint(u,gx,gy),dx=wx-u.x,dy=wy-u.y,dist=Math.hypot(dx,dy);
-  if(dist>30){u.walk=true;u.x+=dx/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1));u.y+=dy/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1));u.face=dx>=0?1:-1;}
+  if(dist>30){u.walk=true;mapMove(u,dx/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1)),dy/dist*Math.min(dist,u.d.spd*dt*campaignSpeed(u)*(u.slowT>0?.55:1)));u.face=dx>=0?1:-1;}
  }
  u.healT-=dt;
  if(u.healT<=0){u.healT=u.d.healInterval||1;healAround(u,u.d.healArea,u.d.healAmt);G.fx.push({k:'healwave',x:u.x,y:u.y-25,r:u.d.healArea,t:0});}
@@ -104,7 +104,7 @@ function tickCampaign(dt){
  }
  G.hazards=G.hazards.filter(h=>h.left>0);
  const hint=key==='valley'?(s.open?'⚔️ 장갑 개방! 보스 집중 공격':'🛡️ 장갑 닫힘 · 버티고 다음 기회 준비'):key==='ocean'?(G.enemy.regenSeal>0?`❄️ 재생 봉인 ${Math.ceil(G.enemy.regenSeal)}초`:'💚 보스 재생 중 · 냉기로 봉인 가능'):p.rule;
- $('stageRule').textContent=G.hazards.length?'⚠️ '+(key==='city'?'빨간 표적에서 벗어나세요!':'파도 예고 구역에서 벗어나세요!'):hint;
+ $('stageRule').textContent=activeMap().label+' · '+(G.hazards.length?'⚠️ '+(key==='city'?'빨간 표적에서 벗어나세요!':'파도 예고 구역에서 벗어나세요!'):hint);
 }
 function campaignSpeed(u){return currentStage().key==='valley'?(u.d.fly?.65:Math.abs(u.y-MID)<140?1.2:1):1;}
 function renderCampaign(){
@@ -138,7 +138,7 @@ const narrator={serial:0,utterance:null,player:null,mode:null,
    const play=()=>{
     if(this.serial!==serial)return;
     p.onloadedmetadata=()=>{if(this.serial===serial&&index===0&&startAt>0)p.currentTime=Math.min(startAt,p.duration-.01);};
-    p.src=`assets/voice/ko/${queue[index]}.mp3?v=continuous1`;p.load();
+    p.src=`assets/voice/ko/${queue[index]}.mp3?v=continuous2`;p.load();
     const result=p.play();
     if(result&&result.catch)result.catch(error=>{
      if(this.serial!==serial)return;
@@ -170,9 +170,9 @@ const narrator={serial:0,utterance:null,player:null,mode:null,
 function storyText(){const p=stagePlan();return `${progress.round>4?'오염 신호가 다시 나타났어요. 이번에는 더 강한 적이 기다려요. ':''}${p.title}. ${p.why} ${p.goal} 작전 안내. ${p.strategy} ${p.basic}`;}
 function showBriefing(resume=false){
  if(G.lesson)return;
- G.briefing={resume};input.keys.clear();input.x=input.y=0;
+ G.briefing={resume};input.keys.clear();input.x=input.y=0;clearAimInput();
  const p=stagePlan();$('storyScr').classList.remove('hidden');document.querySelector('.storyBody').scrollTop=0;$('storyTitle').textContent=`STAGE ${progress.round} · ${p.title}`;
- $('storyWhy').textContent=p.why;$('storyGoal').textContent=p.goal;$('storyStrategy').textContent=p.strategy;$('storyBasic').textContent=p.basic;
+ $('storyWhy').textContent=p.why;$('storyGoal').textContent=p.goal;$('storyStrategy').textContent=p.strategy;$('storyBasic').textContent=p.basic+' '+activeMap().tip;
  $('storyStart').textContent=resume?'작전으로 돌아가기':'작전 시작!';readStory();
 }
 function readStory(){

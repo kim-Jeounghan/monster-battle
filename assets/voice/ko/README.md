@@ -2,7 +2,7 @@
 
 The game serves 13 MP3 files: four stage stories, one returning-chapter introduction and eight continuous multiplication tables (2–9). No system Korean TTS or API key is required.
 
-`lesson-table-A.mp3` contains all nine facts in one continuous synthesis. Words and syllables are never cut, independently paced, or time-stretched. The recording preserves natural articulation with gentle backing. The browser loads one recording per table; `lesson-cues.js` and `manifest.json` provide row cue times so highlighting follows playback without restarting audio. Replay seeks to the current row and continues to the end.
+`lesson-table-A.mp3` contains all nine facts in one continuous synthesis. Words and syllables are never cut, independently paced, or time-stretched. The recording preserves connected number phrases with gentle backing. The shorter phoneme-duration setting and reduced synthesis variance avoid drawn-out syllables and small word-boundary gaps. Encoding uses 96 kbps MP3 with a click-removal filter. The browser loads one recording per table; `lesson-cues.js` and `manifest.json` provide row cue times so highlighting follows playback without restarting audio. Replay seeks to the current row and continues to the end.
 
 Generated locally from the CC0 Korean KSS voice distributed by Mycroft Mimic3:
 https://github.com/MycroftAI/mimic3-voices/tree/master/voices/ko_KO/kss_low

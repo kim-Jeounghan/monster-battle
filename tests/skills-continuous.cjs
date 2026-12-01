@@ -37,8 +37,8 @@ const {installVoices}=require('./helpers.cjs');
   await page.goto('http://127.0.0.1:3000/');await page.locator('#startBtn').click();await page.locator('#storyStart').click();
   await page.evaluate(()=>{G.running=false;G.over=true;G.result='win';endGame();});await page.locator('#againBtn').click();
   await page.waitForFunction(()=>G.lesson.row>=2&&!narrator.player.paused,{},{timeout:15000});
-  const continuous=await page.evaluate(()=>({loads:lessonLoads,plays:lessonPlays,time:narrator.player.currentTime,row:G.lesson.row,phase:G.lesson.phase}));
-  assert.equal(continuous.loads,1);assert.equal(continuous.plays,1);assert.equal(continuous.phase,'reading');assert.ok(continuous.time>3);
+  const continuous=await page.evaluate(()=>({loads:lessonLoads,plays:lessonPlays,cue:LESSON_CUES[G.lesson.table].starts[2],time:narrator.player.currentTime,row:G.lesson.row,phase:G.lesson.phase}));
+  assert.equal(continuous.loads,1);assert.equal(continuous.plays,1);assert.equal(continuous.phase,'reading');assert.ok(continuous.time>=continuous.cue);
   assert.equal(await page.locator('#lessonContinue').isDisabled(),true);assert.doesNotMatch(await page.locator('#lessonCountdown').innerText(),/\d\s*\/\s*\d/);
   // Replay seeks to the current row, then keeps playing the same complete table.
   const cue=await page.evaluate(()=>LESSON_CUES[G.lesson.table].starts[G.lesson.row]);await page.locator('#lessonReplay').click();

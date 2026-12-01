@@ -27,7 +27,7 @@ def phon(text):
     return phonemizer.phonemize(text,voice='ko',keep_clause_breakers=True,phoneme_separator='',word_separator='#',punctuation_separator='')
 def infer(words,length_scale=1.05):
     ids=phonemes2ids(words,tokens,**phoneme_args);x=np.array([ids],dtype=np.int64)
-    wave,durations=model.run(None,{'input':x,'input_lengths':np.array([len(ids)],dtype=np.int64),'scales':np.array([.667,length_scale,.8],dtype=np.float32)})
+    wave,durations=model.run(None,{'input':x,'input_lengths':np.array([len(ids)],dtype=np.int64),'scales':np.array([.45,length_scale,.35],dtype=np.float32)})
     return wave.squeeze(),durations.reshape(-1),ids
 for key,text in texts.items():
     is_table=key.startswith('lesson-table-')
@@ -39,11 +39,11 @@ for key,text in texts.items():
         rows=text.rstrip('.').split(', ');words=[list(phon('시작합니다.'))]
         for n,row in enumerate(rows):
             operand,answer=row.split(' ')
-            for part in [operand[0],operand[1:],answer+(',' if n<8 else '.')]:
+            for part in [operand,answer+(',' if n<8 else '.')]:
                 p=phon(part);assert '#' not in p;words.append(list(p))
-        samples,durations,ids=infer(words,2.2)
-        boundaries=[i for i,v in enumerate(ids) if v==tokens['#']];assert len(boundaries)==28
-        cuts=[round(float(np.sum(durations[:boundaries[i]+1]))*256) for i in range(0,28,3)]
+        samples,durations,ids=infer(words,1.5)
+        boundaries=[i for i,v in enumerate(ids) if v==tokens['#']];assert len(boundaries)==19
+        cuts=[round(float(np.sum(durations[:boundaries[i]+1]))*256) for i in range(0,19,2)]
         assert cuts[-1]<=len(samples)
         samples=samples[cuts[0]:cuts[-1]]
         starts=[(v-cuts[0])/sr for v in cuts[:-1]]
@@ -63,7 +63,7 @@ for key,text in texts.items():
         samples,_,_=infer([list(w) for w in phon(text).split('#')])
     assert np.isfinite(samples).all() and np.sqrt(np.mean(samples*samples))>.0001
     duration=len(samples)/sr;wav=out/(key+'.wav');mp3=out/(key+'.mp3');sf.write(wav,samples,sr,subtype='PCM_16')
-    subprocess.run(['ffmpeg','-y','-v','error','-i',str(wav),'-af','loudnorm=I=-18:TP=-2:LRA=9','-ar','44100','-codec:a','libmp3lame','-b:a','48k',str(mp3)],check=True);wav.unlink()
+    subprocess.run(['ffmpeg','-y','-v','error','-i',str(wav),'-af','adeclick=w=20:o=75, loudnorm=I=-18:TP=-2:LRA=9','-ar','44100','-codec:a','libmp3lame','-b:a','96k',str(mp3)],check=True);wav.unlink()
     item={'text':text,'file':mp3.name,'duration':round(duration,4),'sha256':hashlib.sha256(mp3.read_bytes()).hexdigest()}
     if is_table:
         item['rowStarts']=starts;cues[key.rsplit('-',1)[1]]={'duration':item['duration'],'starts':starts}

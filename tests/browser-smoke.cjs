@@ -20,6 +20,7 @@ const assert=require('node:assert/strict');
    });
    assert.equal(initial.tier,1);assert.equal(initial.hp,414);assert.equal(initial.dmg,0);
    for(const q of initial.questions){
+    if(q.clock||q.minuteStep)continue;
     assert.match(q.text,/^[1-9] [+−×] [1-9] = \?$/);
     assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);
     const [a,op,b]=q.text.split(' ');assert.equal(Number(q.answer),op==='+'?+a+(+b):op==='×'?+a*(+b):+a-(+b));
@@ -27,7 +28,7 @@ const assert=require('node:assert/strict');
    // The quiz button requests a question; the brief roster cannot summon.
    await page.locator('#quizBtn').click();
    assert.equal(await page.evaluate(()=>G.deployed),0);
-   assert.equal(await page.evaluate(()=>G.mission.max),50);
+   assert.equal(await page.evaluate(()=>G.mission.max),await page.evaluate(()=>G.mission.q.clock||G.mission.q.minuteStep?60:50));
    const frozen=await page.evaluate(()=>({left:G.left,x:G.ally.x,hp:G.enemy.hp}));
    await page.keyboard.press('Space');await page.waitForTimeout(150);
    assert.deepEqual(await page.evaluate(()=>({left:G.left,x:G.ally.x,hp:G.enemy.hp})),frozen);

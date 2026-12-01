@@ -21,8 +21,8 @@ const {installVoices,completeLesson,continueFlow}=require('./helpers.cjs');
     return {early,later,mult,tier:questionTier()};
    });
    assert.ok(basic.mult>100 && basic.mult<400);assert.equal(basic.tier,1);
-   for(const q of basic.early){assert.match(q.text,/^\d+ [+−×] \d+ = \?$/);if(q.text.includes('×')){const [a,,b]=q.text.split(' ').map(x=>Number(x));assert.ok(a===2||b===2);assert.ok(a<=6&&b<=6);}}
-   for(const q of basic.later)assert.match(q.text,/^\d+ [+−×] \d+ = \?$/);
+   for(const q of basic.early){if(q.clock||q.minuteStep)continue;assert.match(q.text,/^\d+ [+−×] \d+ = \?$/);if(q.text.includes('×')){const [a,,b]=q.text.split(' ').map(x=>Number(x));assert.ok(a===2||b===2);assert.ok(a<=6&&b<=6);}}
+   for(const q of basic.later.filter(q=>!q.clock&&!q.minuteStep))assert.match(q.text,/^\d+ [+−×] \d+ = \?$/);
    const armor=await page.evaluate(()=>{
     const hp=G.enemy.hp;damage(G.enemy,100,'#fff',false,0);const normal=hp-G.enemy.hp;
     const hp2=G.enemy.hp;damage(G.enemy,100,'#fff',false,.7);return {normal,piercing:hp2-G.enemy.hp};
