@@ -30,7 +30,7 @@ function drawKaiju(key,c,t,u,size=140){
 function drawGodzilla(c,t,u){drawKaiju(u.hero && evolution()>=2?'evolved':u.hero && evolution()===1?'shin':'godzilla',c,t,u,210);}
 function drawKaijuBoss(c,t,u){drawKaiju(u.kaiju||'mecha',c,t,u,200);}
 function installKaijuCharacters(){
-  const bindings={evolved:'evolved',lumina:'mothra',jetshark:'rodan',sparkmite:'minilla',firebat:'battra',spring:'biollante',rockarma:'anguirus',crystal:'mecha',frostwing:'shimo',spider:'hedorah',ironturtle:'kong',magma:'ghidorah',drone:'battra',crab:'gigan',bulwark:'mecha',laser:'shin',minibot:'megalon'};
+  const bindings={evolved:'evolved',lumina:'mothra',jetshark:'rodan',sparkmite:'minilla',firebat:'battra',spring:'biollante',rockarma:'anguirus',crystal:'mecha',frostwing:'shimo',spider:'hedorah',ironturtle:'kong',magma:'ghidorah',drone:'battra',crab:'gigan',bulwark:'mecha',laser:'shin',minibot:'megalon',allyMegalon:'megalon',allyGigan:'gigan',allySkar:'skar',allyShin:'shin'};
   for(const [type,key] of Object.entries(bindings)){
     const d=DEFS[type];d.name=KAIJU[key].name;d.kaiju=key;
     d.draw=(c,t,u)=>drawKaiju(key,c,t,u);
@@ -166,8 +166,6 @@ function renderStageAmbience(){
 const SUMMON_TIER_NAMES=['','초급','중급','상급','최상급'];
 function selectedQuestionTier(){const n=Number(document.getElementById('quizTier').value);return n>=1&&n<=4?n:questionTier();}
 function summonChoices(){
-  const choices=[...new Set([...deck,'evolved'])];
-  // A custom all-elite deck must still have a beginner summon available.
-  if(!choices.some(t=>DEFS[t].summonTier===1))choices.unshift('sparkmite');
-  return choices.filter(t=>!DEFS[t].spell);
+  // Every monster is always listed; question tier gates eligibility, not the selected preview deck.
+  return [...SUMMON_CARDS].sort((a,b)=>DEFS[a].summonTier-DEFS[b].summonTier || Number(deck.includes(b))-Number(deck.includes(a)));
 }
