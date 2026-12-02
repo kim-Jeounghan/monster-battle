@@ -139,6 +139,7 @@ const narrator={serial:0,utterance:null,player:null,mode:null,
     if(this.serial!==serial)return;
     p.onloadedmetadata=()=>{if(this.serial===serial&&index===0&&startAt>0)p.currentTime=Math.min(startAt,p.duration-.01);};
     p.src=`assets/voice/ko/${queue[index]}.mp3?v=continuous2`;p.load();
+    const lessonClip=queue[index].startsWith('lesson-table-');p.playbackRate=lessonClip?.88:1;p.preservesPitch=true;if('webkitPreservesPitch' in p)p.webkitPreservesPitch=true;
     const result=p.play();
     if(result&&result.catch)result.catch(error=>{
      if(this.serial!==serial)return;
@@ -157,7 +158,7 @@ const narrator={serial:0,utterance:null,player:null,mode:null,
  deviceSpeak(text,done,failed,serial){
   this.mode='device';
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){failed?.();return;}
-  const u=new SpeechSynthesisUtterance(text);this.utterance=u;u.lang='ko-KR';u.rate=.9;u.pitch=1;u.volume=muted?0:1;
+  const u=new SpeechSynthesisUtterance(text);this.utterance=u;u.lang='ko-KR';u.rate=.86;u.pitch=1;u.volume=muted?0:1;
   const voices=speechSynthesis.getVoices(),voice=voices.find(v=>/^ko(?:[-_]|$)/i.test(v.lang));
   if(voices.length&&!voice){failed?.();return;}if(voice)u.voice=voice;
   const timer=setTimeout(()=>{if(this.serial===serial){this.stop();failed?.();}},5000);
@@ -194,12 +195,12 @@ function renderLessonRow(){
  $('lessonCountdown').textContent=l.mode==='read'?'이 줄을 천천히 읽어 주세요':`${multiplicationChant(l.table,l.row+1)} · 함께 외워요`;
 }
 function readLessonRow(){
- if(musicBus&&AC)musicBus.gain.setTargetAtTime(.035,AC.currentTime,.1);
+ if(musicBus&&AC)musicBus.gain.setTargetAtTime(.012,AC.currentTime,.15);
  const l=G.lesson;if(!l||l.phase!=='reading')return;
  l.elapsed=0;l.voiceDone=false;l.failed=false;renderLessonRow();
  $('lessonReadMode').classList.add('hidden');$('lessonReplay').disabled=false;
  if(l.mode==='read'){l.voiceDone=true;return;}
- const text=Array.from({length:9-l.row},(_,i)=>multiplicationChant(l.table,l.row+i+1)).join(', ')+'.';
+ const text=Array.from({length:9-l.row},(_,i)=>multiplicationChant(l.table,l.row+i+1)).join('. ')+'.';
  // One recording per table: row highlighting follows the audio clock.
  narrator.speak(text,()=>{if(G.lesson===l)l.voiceDone=true;},()=>{
   if(G.lesson!==l)return;l.failed=true;$('lessonCountdown').textContent='음성을 재생하지 못했어요. 다시 듣기를 누르거나 천천히 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');
@@ -215,7 +216,7 @@ function tickLesson(dt){
    let row=0;while(row<8&&time>=starts[row+1])row++;
    if(row!==l.row){l.row=row;renderLessonRow();}
   }
-  if(l.elapsed>LESSON_CUES[l.table].duration+15&&!l.voiceDone){narrator.stop();l.failed=true;$('lessonCountdown').textContent='음성이 멈췄어요. 다시 듣거나 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');return;}
+  if(l.elapsed>LESSON_CUES[l.table].duration/.88+15&&!l.voiceDone){narrator.stop();l.failed=true;$('lessonCountdown').textContent='음성이 멈췄어요. 다시 듣거나 따라읽기로 전환해 주세요.';$('lessonReadMode').classList.remove('hidden');return;}
   if(!l.voiceDone)return;
  }else{
   if(l.elapsed<3)return;

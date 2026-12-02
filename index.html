@@ -197,7 +197,7 @@ html,body{height:100%;background:#05070f;color:#fff;font-family:"Apple SD Gothic
 <script src="kaiju.js?v=ae83f8f342d7"></script>
 <script src="terrain.js?v=5c6be21030ec"></script>
 <script src="lesson-cues.js?v=5e0b8eb1648b"></script>
-<script src="campaign.js?v=60f85a06a759"></script>
+<script src="campaign.js?v=overhead-voice-3"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -1511,6 +1511,65 @@ function drawUnit(u) {
     ctx.fillStyle = u.side > 0 ? '#38bdf8' : '#f87171'; ctx.fillRect(u.x - bw / 2, hy, bw * Math.max(0, u.hp / u.maxHp), 3);
   }
 }
+// Elevated camera: construct the creature from projected body parts, not a rotated portrait.
+function drawOverheadHero(c,t,u){
+  const level=evolution(), ang=u.ang||0, dx=Math.cos(ang),dy=Math.sin(ang);
+  const sx=-dy,sy=dx,walk=u.walk?Math.sin(t*11):0,breathe=Math.sin(t*3)*2;
+  const skin=level>=2?'#423b46':level===1?'#393b42':'#344e52';
+  const light=level>=2?'#80717e':level===1?'#66666f':'#71878a';
+  const dark=level>=2?'#201a27':'#192b30';
+  const neon=level>=3?'#ffd56b':level>=2?'#ff71c9':level===1?'#f65c66':'#68dcff';
+  const p=(f,s,z=0)=>[dx*f+sx*s,dy*f+sy*s-z*.45];
+  const oval=(f,s,z,rf,rs,col,edge=dark)=>{
+    const [x,y]=p(f,s,z);c.save();c.translate(x,y);c.rotate(ang);
+    c.fillStyle=FLASH?'#fff':col;c.strokeStyle=FLASH?'#fff':edge;c.lineWidth=2;
+    c.beginPath();c.ellipse(0,0,rf,rs,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  };
+  const line=(pts,col,w)=>{c.strokeStyle=FLASH?'#fff':col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();};
+  c.save();
+  // Tail, feet and torso are independently projected; far limbs are occluded.
+  const tail=[p(-27,0,2),p(-60,4,2),p(-91,12+walk*3,2),p(-124,20+walk*5,1),p(-145,14+walk*6,0)];
+  for(let i=0;i<tail.length-1;i++){line(tail.slice(i,i+2),dark,25-i*5);line(tail.slice(i,i+2),skin,20-i*5);}
+  for(const side of [-1,1]){
+    const step=walk*side*8;
+    oval(-20+step,side*30,0,24,15,skin);
+    oval(0+step,side*34,0,16,13,light);
+    for(let j=-1;j<=1;j++)line([p(10+step,side*34+j*6),p(17+step,side*34+j*6)],'#c4c8bf',3);
+  }
+  oval(-8,0,8,58,38,skin);
+  oval(8,0,14,43,29,light);
+  oval(42,0,10,36,24,skin);
+  for(const side of [-1,1]){
+    line([p(34,side*22,8),p(54+walk*side*3,side*37,5),p(66,side*29,4)],dark,17);
+    line([p(34,side*22,8),p(54+walk*side*3,side*37,5),p(66,side*29,4)],skin,12);
+    for(let j=-1;j<=1;j++)line([p(64,side*29+j*4,4),p(72,side*29+j*4,3)],'#d4d9cf',2.5);
+  }
+  // Dorsal plates stay on the back, with changing overlap as the animal turns.
+  const plates=Array.from({length:9},(_,i)=>({f:-100+i*17,h:8+Math.sin(i/8*Math.PI)*20}));
+  plates.sort((a,b)=>p(a.f,0)[1]-p(b.f,0)[1]);
+  for(const {f,h} of plates){
+    const a=p(f-10,-8,8),b=p(f+11,0,8),d=p(f-7,8,8),tip=p(f-4,0,8+h);
+    c.fillStyle=FLASH?'#fff':dark;poly(c,[a,tip,b,d]);
+    c.fillStyle=FLASH?'#fff':neon;poly(c,[a,tip,b,p(f,0,12)]);
+    line([a,tip,b],light,1.5);
+  }
+  // Head and muzzle point toward the actual shot origin in all eight directions.
+  oval(77,0,4+breathe,34,25,skin);
+  oval(102,0,0,24,17,light);
+  const opening=4+12*(u.open||0);
+  line([p(112,-12),p(121,0),p(112,12)],dark,opening);
+  for(const side of [-1,1]){
+    const eye=p(88,side*17,4);
+    c.fillStyle=FLASH?'#fff':neon;ell(c,eye[0],eye[1],5,4);
+    const pupil=p(91,side*17,4);c.fillStyle='#111827';ell(c,pupil[0],pupil[1],2,2);
+    line([p(80,side*20,8),p(91,side*19,6)],dark,4);
+  }
+  if(u.mglow>0){const [x,y]=p(123,0);const r=15+18*u.mglow;
+    const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,neon);g.addColorStop(1,'transparent');c.fillStyle=g;ell(c,x,y,r,r);
+  }
+  c.restore();
+}
+
 function drawLeader(L, fn) {
   shadow(L.x,L.y+(L.hero?0:30),L.hero?75*L.sc:68);
   ctx.save();
@@ -1522,7 +1581,7 @@ function drawLeader(L, fn) {
     ctx.shadowBlur=0;
   }
   ctx.translate(L.x,L.y);hitPose(L);ctx.translate(-L.x,-L.y);
-  if (L.hero) { ctx.translate(L.x, L.y - 10); ctx.rotate(L.ang-Math.atan2(-115,45));ctx.scale(L.sc,L.sc); }
+  if (L.hero) { ctx.translate(L.x, L.y - 10);ctx.scale(L.sc,L.sc);fn=drawOverheadHero; }
   else { ctx.translate(L.x, L.y + 34); ctx.scale(L.sc * L.face, L.sc); }
   if (L.hp <= 0) { ctx.globalAlpha = 0.35; ctx.rotate(0.2); }
   FLASH = L.flash > .105; litSprite(fn,ctx,L.t,L);
