@@ -1,0 +1,21 @@
+// Headless logic/Canvas API contract test; no browser rasterization or timing claims.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8'), inline=h.split('<script>')[1].split('</script>')[0];
+const scripts=['kaiju.js','terrain.js','campaign.js','lesson-cues.js'];for(const f of scripts)new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});new vm.Script(inline);
+const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,'unique DOM IDs');
+const refs=[...inline.matchAll(/\$\('([^']+)'\)/g)].map(x=>x[1]);for(const id of refs)assert.ok(ids.includes(id),`missing DOM ID ${id}`);
+const grad=()=>({addColorStop(n){assert.ok(n>=0&&n<=1)}});let fills=0,strokes=0,blur=0;
+const ctx=new Proxy({fillStyle:'#000',createLinearGradient:grad,createRadialGradient:(x,y,r,X,Y,R)=>{assert.ok(r>=0&&R>=0);return grad()},arcTo:(...a)=>assert.ok(a.at(-1)>=0),ellipse:(x,y,rx,ry)=>assert.ok(rx>=0&&ry>=0),fill:()=>fills++,stroke:()=>strokes++},{get(o,k){return k in o?o[k]:()=>{}},set(o,k,v){if(k==='shadowBlur'&&v>0)blur++;o[k]=v;return true}});
+const grab=(start,end)=>{const a=inline.indexOf(start),b=inline.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return inline.slice(a,b)};
+const c=vm.createContext({console,ctx});
+vm.runInContext(`const W=600,H=960;let round=1,progress={round:1},G={t:0,ally:{x:300,y:880,ang:0},special:1},FLASH=false,SCULPT=false;const bg={getContext:()=>ctx},FIRES=[];const stages=['city','forest','valley','ocean'];const currentStage=()=>({key:stages[round-1]});const C=x=>x,sculptFill=c=>c.fillStyle,evolution=()=>0;const rnd=(a,b)=>a;`,c);
+vm.runInContext(grab('function ell(', 'function glow('),c);
+const kaiju=fs.readFileSync('kaiju.js','utf8');vm.runInContext(kaiju.slice(kaiju.indexOf('function tree('),kaiju.indexOf('function buildNatureBG(')),c);
+vm.runInContext(grab('function building(', 'function buildBG('),c);vm.runInContext(fs.readFileSync('terrain.js','utf8'),c);
+vm.runInContext(grab('const dorsalPlates=', 'function drawLeader('),c);vm.runInContext(grab('function leaderBar(', '/* ---------------- 카드 손패 UI'),c);
+vm.runInContext(`for(round=1;round<=4;round++){drawMapBG();const u={x:300,y:880,d:{fly:0}};for(let i=0;i<2400&&Math.hypot(u.x-300,u.y-96)>20;i++){const [x,y]=mapWaypoint(u,300,96),d=Math.hypot(x-u.x,y-u.y);if(d<.001)break;mapMove(u,(x-u.x)/d*Math.min(2.5,d),(y-u.y)/d*Math.min(2.5,d));}if(Math.hypot(u.x-300,u.y-96)>20)throw Error('route failed '+round);}`,c);
+vm.runInContext(`for(let i=0;i<8;i++){drawOverheadHero(ctx,1,{ang:i*Math.PI/4,walk:true,atk:0,mglow:0});}for(const hp of [0,1,2500,5000])leaderBar({hp,maxHp:5000,side:1,sh:12,flash:0},'test',300,8,'#fff');`,c);
+assert.equal(blur,0,'no expensive idle dorsal shadows');vm.runInContext(`drawOverheadHero(ctx,1,{ang:0,atk:1,mglow:1});`,c);assert.ok(blur>0,'charged glow remains');
+const move=grab('function movementVector(', 'function heroMove(');vm.runInContext(`const input={keys:new Set(),x:0,y:0,aimMode:null,aimVector:null};${move}`,c);
+vm.runInContext(`G.ally.ang=0;G.ally.tang=Math.PI;input.aimMode='point';input.aimVector=[1,0];steerHero(.1);G.ally.x+=100;for(let i=0;i<120;i++)steerHero(1/60);if(G.ally.ang!==0)throw Error('stale aim');input.aimMode=null;input.aimVector=null;G.ally.tang=-1;for(let i=0;i<120;i++)steerHero(1/60);if(G.ally.ang!==0)throw Error('idle rotation');`,c);
+console.log('PASS: JS syntax, unique DOM IDs and references, four map routes, all eight hero directions, low/full/zero HP and shield paths, idle facing lock, charge-only glow; Canvas API mock (not visual rendering)');

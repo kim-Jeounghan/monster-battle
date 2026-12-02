@@ -51,19 +51,30 @@ const STAGES=[
 ];
 const currentStage=()=>STAGES[(progress.round-1)%STAGES.length];
 function tree(c,x,y,r){
-  c.fillStyle='#0005';ell(c,x+9,y+14,r*1.2,r*.65);
-  c.fillStyle='#4a3425';rr(c,x-4,y-8,8,25,2);
-  for(let i=0;i<4;i++){
-    const cx=x+Math.cos(i*2.4)*r*.35,cy=y-12+Math.sin(i*2.4)*r*.3;
-    const g=c.createRadialGradient(cx-r*.3,cy-r*.3,1,cx,cy,r);g.addColorStop(0,'#67a56d');g.addColorStop(.4,'#2e734e');g.addColorStop(1,'#0b302b');
-    c.fillStyle=g;ell(c,cx,cy,r,r*.78);
+  c.fillStyle='rgba(3,12,18,0.42)';ell(c,x+9,y+14,r*1.25,r*.68);
+  const trunk=c.createLinearGradient(x-5,y-8,x+5,y+18);
+  trunk.addColorStop(0,'#854d27');trunk.addColorStop(0.55,'#5c341c');trunk.addColorStop(1,'#311a0e');
+  c.fillStyle=trunk;rr(c,x-4.5,y-8,9,26,3);
+  const foliage=[
+    ['#d9f99d','#4ade80','#15803d','#064e3b'],
+    ['#bef264','#22c55e','#166534','#052e16'],
+    ['#a7f3d0','#10b981','#047857','#064e3b']
+  ];
+  for(let i=0;i<5;i++){
+    const cx=x+Math.cos(i*1.9)*r*.36,cy=y-13+Math.sin(i*1.9)*r*.3;
+    const pal=foliage[i%foliage.length];
+    const g=c.createRadialGradient(cx-r*.35,cy-r*.35,1,cx,cy,r*.95);
+    g.addColorStop(0,pal[0]);g.addColorStop(0.32,pal[1]);g.addColorStop(0.7,pal[2]);g.addColorStop(1,pal[3]);
+    c.fillStyle=g;ell(c,cx,cy,r*.95,r*.76);
   }
 }
 function cliff(c,x,y,w,h){
-  c.fillStyle='#251e26';poly(c,[[x,y],[x+w,y+8],[x+w+8,y+h+15],[x+3,y+h+22]]);
-  const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#e2ae82');g.addColorStop(.3,'#b57f5c');g.addColorStop(1,'#674838');c.fillStyle=g;
-  poly(c,[[x,y],[x+w*.6,y-12],[x+w,y+8],[x+w*.8,y+h],[x+6,y+h+10]]);
-  c.strokeStyle='#f2c29888';c.lineWidth=3;
+  c.fillStyle='rgba(20,10,22,0.58)';poly(c,[[x,y],[x+w,y+8],[x+w+9,y+h+16],[x+3,y+h+24]]);
+  const g=c.createLinearGradient(x,y-10,x+w,y+h+10);
+  g.addColorStop(0,'#fde68a');g.addColorStop(0.22,'#f59e0b');g.addColorStop(0.52,'#c25934');g.addColorStop(0.82,'#7c2d36');g.addColorStop(1,'#3b1626');
+  c.fillStyle=g;
+  poly(c,[[x,y],[x+w*.6,y-12],[x+w,y+8],[x+w*.82,y+h],[x+6,y+h+10]]);
+  c.strokeStyle='rgba(254,215,170,0.55)';c.lineWidth=2.5;
   for(let i=1;i<4;i++){c.beginPath();c.moveTo(x+4,y+i*h/4);c.lineTo(x+w*.65,y+i*h/4+6);c.lineTo(x+w-5,y+i*h/4-3);c.stroke();}
 }
 function buildNatureBG(stage){
@@ -113,13 +124,42 @@ function buildNatureBG(stage){
   const g=c.createRadialGradient(W/2,H/2,180,W/2,H/2,580);g.addColorStop(0,'#020f1800');g.addColorStop(1,'#020f1877');c.fillStyle=g;c.fillRect(0,0,W,H);
 }
 function renderStageAmbience(){
-  const theme=currentStage().key;
+  const theme=currentStage().key,t=G.t;
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
   if(theme==='forest'){
-    for(let i=0;i<12;i++){const x=(i*131+G.t*7)%W,y=(i*197+Math.sin(G.t+i)*18)%H;ctx.fillStyle=`rgba(206,255,132,${.2+.25*(1+Math.sin(G.t*2+i))})`;ell(ctx,x,y,1.6,1.6);}
+    for(let i=0;i<18;i++){
+      const x=(i*131+t*9)%W,y=(i*197+Math.sin(t*1.4+i)*22+H)%H;
+      const glowA=0.25+0.35*(0.5+0.5*Math.sin(t*2.6+i));
+      ctx.fillStyle=i%3===0?`rgba(253,224,71,${glowA})`:`rgba(134,239,172,${glowA})`;
+      ell(ctx,x,y,2.4,2.4);
+    }
   }else if(theme==='ocean'){
-    ctx.strokeStyle='#c9fffa66';ctx.lineWidth=2;
-    for(let i=0;i<16;i++){const y=i*65+(G.t*9)%65;ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(17,y+Math.sin(G.t+i)*7,29,y+3);ctx.moveTo(W-28,y);ctx.quadraticCurveTo(W-14,y+8,W,y+2);ctx.stroke();}
+    for(let i=0;i<20;i++){
+      const y=(i*52+t*14)%H;
+      const alpha=0.22+0.18*Math.sin(t*2+i);
+      ctx.strokeStyle=i%2?`rgba(165,243,252,${alpha})`:`rgba(94,234,212,${alpha})`;
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(4,y);ctx.quadraticCurveTo(22,y+Math.sin(t*2+i)*7,36,y+3);
+      ctx.moveTo(W-36,y+6);ctx.quadraticCurveTo(W-18,y-Math.sin(t*2+i)*7,W-4,y+2);
+      ctx.stroke();
+    }
+  }else if(theme==='valley'){
+    for(let i=0;i<16;i++){
+      const x=(i*97+Math.sin(t+i)*26+W)%W,y=H-((i*83+t*24)%H);
+      ctx.fillStyle=i%2?'rgba(251,146,60,0.45)':'rgba(253,224,71,0.4)';
+      ell(ctx,x,y,2.2,2.2);
+    }
+  }else{
+    for(let i=0;i<10;i++){
+      const x=(i*157+40)%W,y=(i*193+60)%H;
+      const pulse=0.08+0.06*Math.sin(t*2.2+i);
+      ctx.fillStyle=i%2?`rgba(56,189,248,${pulse})`:`rgba(244,114,182,${pulse})`;
+      ell(ctx,x,y,26,26);
+    }
   }
+  ctx.restore();
 }
 
 // The reward tier belongs to the answered question, never to a later UI selection.
