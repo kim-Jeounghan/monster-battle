@@ -1274,19 +1274,19 @@ $('rewardBack').addEventListener('click',()=>showRewards());
 $('quizBtn').addEventListener('click',openMission);
 
 /* ---------------- 고질라 직접 조종 ---------------- */
-const input={x:0,y:0,keys:new Set(),pad:null,aimPad:null,aimMode:null,aimPoint:null,aimVector:null,fireHeld:false,fireDelay:0,attackKey:false};
-function clearAimInput(){input.aimPad=null;input.aimMode=null;input.aimPoint=null;input.aimVector=null;input.fireHeld=false;input.attackKey=false;$('atkBtn').classList.remove('aiming');$('aimKnob').style.transform='';}
-function movementVector(){if(input.keys.size)return [(input.keys.has('d')||input.keys.has('arrowright')?1:0)-(input.keys.has('a')||input.keys.has('arrowleft')?1:0),(input.keys.has('s')||input.keys.has('arrowdown')?1:0)-(input.keys.has('w')||input.keys.has('arrowup')?1:0)];return [input.x,input.y];}
+const input={x:0,y:0,keys:new Set(),pad:null,aimPad:null,canvasPad:null,aimMode:null,aimPoint:null,aimVector:null,fireHeld:false,fireDelay:0,attackKey:false};
+function clearAimInput(){input.aimPad=null;input.canvasPad=null;input.pad=null;input.x=input.y=0;input.aimMode=null;input.aimPoint=null;input.aimVector=null;input.fireHeld=false;input.attackKey=false;$('atkBtn').classList.remove('aiming');$('aimKnob').style.transform='';$('knob').style.transform='';if(G&&G.ally)G.ally.tang=G.ally.ang;}
+function movementVector(){const x=(input.keys.has('d')||input.keys.has('arrowright')?1:0)-(input.keys.has('a')||input.keys.has('arrowleft')?1:0),y=(input.keys.has('s')||input.keys.has('arrowdown')?1:0)-(input.keys.has('w')||input.keys.has('arrowup')?1:0);return x||y?[x,y]:[input.x,input.y];}
 function steerHero(dt,instant=false){
  const A=G.ally,[mx,my]=movementVector();let vector=null;
  const kx=(input.keys.has('l')?1:0)-(input.keys.has('j')?1:0),ky=(input.keys.has('k')?1:0)-(input.keys.has('i')?1:0);
  if(kx||ky)vector=[kx,ky];
- else if(input.aimMode==='point'&&input.aimPoint)vector=[input.aimPoint[0]-A.x,input.aimPoint[1]-(A.y-10)];
  else if(input.aimMode==='stick'&&input.aimVector)vector=input.aimVector;
+ else if(input.aimMode==='point'&&input.aimVector)vector=input.aimVector;
  else if(Math.hypot(mx,my)>.12)vector=[mx,my];
- if(vector&&Math.hypot(...vector)>.05)A.tang=Math.atan2(vector[1],vector[0]);
- if(A.tang!==undefined){let delta=Math.atan2(Math.sin(A.tang-A.ang),Math.cos(A.tang-A.ang));A.ang+=delta*(instant?1:1-Math.exp(-24*dt));A.ang=Math.atan2(Math.sin(A.ang),Math.cos(A.ang));}
- A.dir=[Math.cos(A.ang),Math.sin(A.ang)];
+ // Direction is input-owned, not a persistent world-space target. No idle interpolation.
+ if(vector&&Math.hypot(...vector)>.05)A.ang=Math.atan2(vector[1],vector[0]);
+ A.tang=A.ang;A.dir=[Math.cos(A.ang),Math.sin(A.ang)];
 }
 function heroMove(dt){
  const A=G.ally,[ix,iy]=movementVector(),len=Math.hypot(ix,iy);
@@ -1489,7 +1489,7 @@ function shadow(x,y,r) {
   ctx.fillStyle=g;ell(ctx,0,0,r*1.4,r*1.4);ctx.restore();
 }
 function recoil(o){const t=(o.impact||0)/.28;return Math.sin(t*Math.PI)*t;}
-function hitPose(o){const k=recoil(o);ctx.translate((o.recoilX||0)*k*(o.leader?9:16),(o.recoilY||0)*k*9);ctx.rotate(Math.sin(k*3)*.09*(o.recoilX||1));ctx.scale(1+k*.12,1-k*.1);}
+function hitPose(o){const k=recoil(o);ctx.translate((o.recoilX||0)*k*(o.leader?9:16),(o.recoilY||0)*k*9);if(!o.hero)ctx.rotate(Math.sin(k*3)*.09*(o.recoilX||1));ctx.scale(1+k*.12,1-k*.1);}
 function litSprite(draw,c,t,u){SCULPT=true;try{draw(c,t,u);}finally{SCULPT=false;FLASH=false;}}
 function drawUnit(u) {
   const d = u.d;
@@ -1818,25 +1818,26 @@ function padMove(e) {
   input.x = dx / max; input.y = dy / max;
   knob.style.transform = `translate(${dx}px,${dy}px)`;
 }
-pad.addEventListener('pointerdown', e => { e.preventDefault(); initAudio();if(input.aimPad===null)input.aimMode=null;input.pad = e.pointerId; pad.setPointerCapture(e.pointerId); padMove(e); });
+pad.addEventListener('pointerdown', e => { e.preventDefault(); initAudio();if(input.aimPad===null&&input.canvasPad===null){input.aimMode=null;input.aimPoint=null;input.aimVector=null;}input.pad = e.pointerId; pad.setPointerCapture(e.pointerId); padMove(e); });
 pad.addEventListener('pointermove', e => { if (input.pad === e.pointerId) padMove(e); });
 const padEnd = e => { if (input.pad === e.pointerId) { input.pad = null; input.x = input.y = 0; knob.style.transform = ''; } };
 pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd); pad.addEventListener('lostpointercapture', padEnd);
-function aimPoint(e){const r=cv.getBoundingClientRect();input.aimPoint=[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];input.aimMode='point';input.aimAt=performance.now();}
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&G.running&&!G.mission&&!G.reward)aimPoint(e);});
-cv.addEventListener('pointerdown',e=>{if(!G.running||G.mission||G.reward)return;e.preventDefault();aimPoint(e);if(e.pointerType==='mouse'){input.fireHeld=true;input.fireDelay=0;cv.setPointerCapture(e.pointerId);heroBite();}});
-cv.addEventListener('pointerup',()=>{input.fireHeld=false;});cv.addEventListener('pointercancel',()=>{input.fireHeld=false;});cv.addEventListener('lostpointercapture',()=>{input.fireHeld=false;});
+function aimPoint(e){const r=cv.getBoundingClientRect(),a=G.ally;const point=[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H],dx=point[0]-a.x,dy=point[1]-(a.y-10),d=Math.hypot(dx,dy);if(d<12)return;input.aimPoint=point;input.aimVector=[dx/d,dy/d];input.aimMode='point';steerHero(0,true);}
+cv.addEventListener('pointermove',e=>{if(!G.running||G.mission||G.reward||G.briefing||G.lesson||input.aimPad!==null)return;if(e.pointerType==='mouse'&&(e.movementX||e.movementY)||input.canvasPad===e.pointerId)aimPoint(e);});
+cv.addEventListener('pointerdown',e=>{if(!G.running||G.mission||G.reward||input.aimPad!==null||input.canvasPad!==null)return;e.preventDefault();input.canvasPad=e.pointerId;cv.setPointerCapture(e.pointerId);aimPoint(e);if(e.pointerType==='mouse'){input.fireHeld=true;input.fireDelay=0;heroBite();}});
+function endCanvasAim(e){if(input.canvasPad!==e.pointerId)return;input.canvasPad=null;if(input.aimMode==='point'){input.aimMode=null;input.aimPoint=null;input.aimVector=null;}if(input.aimPad===null)input.fireHeld=false;}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(event,endCanvasAim);
 const aimButton=$('atkBtn');
 function dragAim(e){
  const r=aimButton.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);
  if(d<10)return;input.aimVector=[dx/d,dy/d];input.aimMode='stick';const scale=Math.min(32,d)/d;$('aimKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;steerHero(.05);
 }
-aimButton.addEventListener('pointerdown',e=>{if(!G.running||G.mission||G.reward)return;e.preventDefault();initAudio();input.aimPad=e.pointerId;input.fireHeld=true;input.fireDelay=.12;input.aimPressed=performance.now();aimButton.setPointerCapture(e.pointerId);aimButton.classList.add('aiming');});
+aimButton.addEventListener('pointerdown',e=>{if(!G.running||G.mission||G.reward)return;e.preventDefault();initAudio();input.canvasPad=null;input.aimPad=e.pointerId;input.aimMode=null;input.aimPoint=null;input.aimVector=null;input.fireHeld=true;input.fireDelay=.12;input.aimPressed=performance.now();aimButton.setPointerCapture(e.pointerId);aimButton.classList.add('aiming');});
 aimButton.addEventListener('pointermove',e=>{if(input.aimPad===e.pointerId)dragAim(e);});
-function endAim(e){if(input.aimPad!==e.pointerId)return;if(e.type==='pointerup'&&performance.now()-input.aimPressed<160)heroBite();input.aimPad=null;input.fireHeld=false;aimButton.classList.remove('aiming');$('aimKnob').style.transform='';}
+function endAim(e){if(input.aimPad!==e.pointerId)return;if(e.type==='pointerup'&&performance.now()-input.aimPressed<160)heroBite();input.aimPad=null;input.aimMode=null;input.aimPoint=null;input.aimVector=null;input.fireHeld=false;aimButton.classList.remove('aiming');$('aimKnob').style.transform='';}
 for(const event of ['pointerup','pointercancel','lostpointercapture'])aimButton.addEventListener(event,endAim);
 window.addEventListener('pointerup',endAim);window.addEventListener('pointercancel',endAim);
-window.addEventListener('touchcancel',()=>{input.fireHeld=false;input.aimPad=null;aimButton.classList.remove('aiming');$('aimKnob').style.transform='';});
+window.addEventListener('touchcancel',()=>clearAimInput());
 $('spBtn').addEventListener('pointerdown', e => { e.preventDefault(); useSpecial(); });
 mBtns.forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); answer(i); }));
 $('mute').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); setMute(!muted); });
@@ -1846,7 +1847,7 @@ window.addEventListener('keydown', e => {
   if(G && G.briefing)return;
   if (G && G.reward) return;
   if (G && G.mission) { if (!e.repeat && 'qwer'.includes(k) && k.length===1) { e.preventDefault(); answer('qwer'.indexOf(k)); } return; }
-  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { input.keys.add(k);if(!e.repeat&&input.aimPad===null&&performance.now()-(input.aimAt||0)>800)input.aimMode=null; e.preventDefault(); return; }
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { input.keys.add(k);if(input.aimPad===null&&input.canvasPad===null){input.aimMode=null;input.aimPoint=null;input.aimVector=null;} e.preventDefault(); return; }
   if(['i','j','k','l'].includes(k)){input.keys.add(k);e.preventDefault();return;}
   if (e.repeat) return;
   if (['1', '2', '3', '4'].includes(k)) { initAudio(); openMission(); }
@@ -1857,7 +1858,8 @@ window.addEventListener('keydown', e => {
   else if (k === 'enter' && !$('startScr').classList.contains('hidden')) start();
 });
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();input.keys.delete(k);if(k==='z'||k===' '||k==='spacebar')input.attackKey=false;});
-window.addEventListener('blur',()=>{input.keys.clear();input.x=input.y=0;clearAimInput();});
+window.addEventListener('blur',()=>{input.keys.clear();clearAimInput();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){input.keys.clear();clearAimInput();}});
 let uiCache = {};
 function syncUI() {
   if(G.running && !G.rosterDismissed && G.t>=4){G.rosterDismissed=true;$('hand').replaceChildren();}

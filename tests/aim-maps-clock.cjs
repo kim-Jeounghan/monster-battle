@@ -34,6 +34,15 @@ const {installVoices}=require('./helpers.cjs');
    assert.ok(Math.abs(aim.angle-aim.expected)<1e-8);assert.ok(Math.abs(aim.mouthAngle-aim.angle)<1e-8);assert.ok(Math.abs(aim.body-aim.angle)<1e-8);
    const breath=await p.evaluate(()=>{G.special=1;useSpecial();input.aimMode='stick';input.aimVector=[1,0];G.beam.t=.8;G.hitStop=0;G.nextMission=999;update(.05);const b=G.beam,out={beam:Math.atan2(b.dir[1],b.dir[0]),body:G.ally.ang,line:Math.atan2(b.ey-b.my,b.ex-b.mx)};G.beam=null;clearAimInput();return out;});
    assert.ok(Math.abs(breath.beam-breath.body)<1e-8);assert.ok(Math.abs(breath.line-breath.body)<1e-8);
+   // Regression: old world-space taps and stale desired angles cannot steer an idle hero.
+   const idle=await p.evaluate(()=>{
+    clearAimInput();input.keys.clear();const a=G.ally,original=[a.x,a.y];
+    a.ang=0;a.tang=Math.PI;input.aimMode='point';input.aimPoint=[a.x+40,a.y-10];input.aimVector=[1,0];
+    steerHero(.1);const initial=a.ang;a.x+=100;for(let i=0;i<120;i++)steerHero(1/60);
+    const afterMove=a.ang;clearAimInput();a.tang=-Math.PI/2;for(let i=0;i<120;i++)steerHero(1/60);
+    const afterRelease=a.ang;a.x=original[0];a.y=original[1];return {initial,afterMove,afterRelease};
+   });
+   assert.deepEqual(idle,{initial:0,afterMove:0,afterRelease:0});
    // Touch: drag the fire pad while independently moving with the left pad.
    const ab=await p.locator('#atkBtn').boundingBox(),cdp=await p.context().newCDPSession(p);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:ab.x+ab.width/2,y:ab.y+ab.height/2,id:71}]});
